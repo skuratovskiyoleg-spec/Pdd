@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ПДД Помощник</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--tg-theme-bg-color, #f4f4f9);
+            color: var(--tg-theme-text-color, #222);
+            margin: 0;
+            padding: 16px;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: #e0e0e0;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .tab-btn.active {
+            background: #2481cc;
+            color: white;
+        }
+        .section { display: none; }
+        .section.active { display: block; }
+        .card {
+            background: var(--tg-theme-secondary-bg-color, #ffffff);
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 16px;
+        }
+        .speak-btn {
+            background: #ff9800;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 12px;
+            cursor: pointer;
+        }
+        .answer-btn {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 14px;
+            margin: 8px 0;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            background: white;
+            font-size: 15px;
+            transition: transform 0.2s, background-color 0.3s;
+        }
+        .answer-btn:active { transform: scale(0.97); }
+        
+        /* Анимации ответов */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+        .correct {
+            background-color: #d4edda !important;
+            border-color: #28a745 !important;
+            color: #155724;
+            animation: pop 0.4s ease;
+        }
+        .wrong {
+            background-color: #f8d7da !important;
+            border-color: #dc3545 !important;
+            color: #721c24;
+            animation: shake 0.4s ease;
+        }
+        .explanation {
+            display: none;
+            margin-top: 12px;
+            padding: 12px;
+            background: #eef6ff;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab('theory')">📖 Теория</button>
+        <button class="tab-btn" onclick="openTab('practice')">🚗 Практика</button>
+    </div>
+
+    <!-- РАЗДЕЛ ТЕОРИИ -->
+    <div id="theory" class="section active">
+        <div class="card">
+            <button class="speak-btn" onclick="speakText('theory-text')">🔊 Прослушать правило</button>
+            <div id="theory-text">
+                <h3>Сигналы регулировщика</h3>
+                <p>Если регулировщик обращен к вам грудью или спиной, а руки вытянуты в стороны или опущены — движение всех транспортных средств и пешеходов запрещено.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- РАЗДЕЛ ПРАКТИКИ -->
+    <div id="practice" class="section">
+        <div class="card">
+            <button class="speak-btn" onclick="speakText('question-block')">🔊 Озвучить вопрос</button>
+            <div id="question-block">
+                <h3>Вопрос №1</h3>
+                <p>Разрешено ли вам продолжить движение, если регулировщик обращен к вам спиной, а его руки опущены?</p>
+            </div>
+            
+            <button class="answer-btn" onclick="checkAnswer(this, false)">1. Разрешено только направо</button>
+            <button class="answer-btn" onclick="checkAnswer(this, false)">2. Разрешено во всех направлениях</button>
+            <button class="answer-btn" onclick="checkAnswer(this, true)">3. Движение запрещено</button>
+
+            <div id="explanation" class="explanation">
+                <strong>Пояснение:</strong> Спина и грудь регулировщика с опущенными или вытянутыми в стороны руками для водителей являются запрещающим сигналом (аналог красного света светофора).
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Инициализация Telegram Web App
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        // Переключение вкладок
+        function openTab(tabName) {
+            window.speechSynthesis.cancel(); // Остановить озвучку при переключении
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Проверка ответа с анимацией
+        function checkAnswer(btn, isCorrect) {
+            const buttons = document.querySelectorAll('.answer-btn');
+            buttons.forEach(b => b.disabled = true);
+
+            if (isCorrect) {
+                btn.classList.add('correct');
+                if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+            } else {
+                btn.classList.add('wrong');
+                if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+            }
+            document.getElementById('explanation').style.display = 'block';
+        }
+
+        // Озвучка текста (читалка)
+        function speakText(elementId) {
+            window.speechSynthesis.cancel();
+            const text = document.getElementById(elementId).innerText;
+            const speech = new SpeechSynthesisUtterance(text);
+            speech.lang = 'ru-RU';
+            speech.rate = 1.0;
+            window.speechSynthesis.speak(speech);
+        }
+    </script>
+</body>
+</html>
