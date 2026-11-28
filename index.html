@@ -2,16 +2,17 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ПДД Помощник</title>
     <script src="https://telegram.org"></script>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background-color: var(--tg-theme-bg-color, #f4f4f9);
-            color: var(--tg-theme-text-color, #222);
+            color: var(--tg-theme-text-color, #222222);
             margin: 0;
             padding: 16px;
+            -webkit-tap-highlight-color: transparent;
         }
         .tabs {
             display: flex;
@@ -20,22 +21,24 @@
         }
         .tab-btn {
             flex: 1;
-            padding: 12px;
+            padding: 14px;
             border: none;
             border-radius: 10px;
             background: #e0e0e0;
+            color: #333;
             font-weight: bold;
             font-size: 16px;
             cursor: pointer;
         }
         .tab-btn.active {
             background: #2481cc;
-            color: white;
+            color: #ffffff;
         }
         .section { display: none; }
         .section.active { display: block; }
         .card {
             background: var(--tg-theme-secondary-bg-color, #ffffff);
+            color: #222222;
             padding: 16px;
             border-radius: 12px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.08);
@@ -43,29 +46,32 @@
         }
         .speak-btn {
             background: #ff9800;
-            color: white;
+            color: #ffffff;
             border: none;
-            padding: 8px 14px;
+            padding: 10px 16px;
             border-radius: 8px;
-            font-size: 14px;
+            font-size: 15px;
+            font-weight: bold;
             margin-bottom: 12px;
             cursor: pointer;
+            display: inline-block;
         }
         .answer-btn {
             display: block;
             width: 100%;
             text-align: left;
             padding: 14px;
-            margin: 8px 0;
+            margin: 10px 0;
             border: 2px solid #ddd;
             border-radius: 10px;
-            background: white;
+            background: #ffffff;
+            color: #222222;
             font-size: 15px;
+            cursor: pointer;
             transition: transform 0.2s, background-color 0.3s;
         }
         .answer-btn:active { transform: scale(0.97); }
         
-        /* Анимации ответов */
         @keyframes shake {
             0%, 100% { transform: translateX(0); }
             25% { transform: translateX(-8px); }
@@ -79,36 +85,38 @@
         .correct {
             background-color: #d4edda !important;
             border-color: #28a745 !important;
-            color: #155724;
+            color: #155724 !important;
             animation: pop 0.4s ease;
         }
         .wrong {
             background-color: #f8d7da !important;
             border-color: #dc3545 !important;
-            color: #721c24;
+            color: #721c24 !important;
             animation: shake 0.4s ease;
         }
         .explanation {
             display: none;
-            margin-top: 12px;
+            margin-top: 14px;
             padding: 12px;
             background: #eef6ff;
+            color: #111;
             border-radius: 8px;
             font-size: 14px;
+            line-height: 1.4;
         }
     </style>
 </head>
 <body>
 
     <div class="tabs">
-        <button class="tab-btn active" onclick="openTab('theory')">📖 Теория</button>
-        <button class="tab-btn" onclick="openTab('practice')">🚗 Практика</button>
+        <button type="button" class="tab-btn active" id="btn-tab-theory">📖 Теория</button>
+        <button type="button" class="tab-btn" id="btn-tab-practice">🚗 Практика</button>
     </div>
 
     <!-- РАЗДЕЛ ТЕОРИИ -->
     <div id="theory" class="section active">
         <div class="card">
-            <button class="speak-btn" onclick="speakText('theory-text')">🔊 Прослушать правило</button>
+            <button type="button" class="speak-btn" id="speak-theory">🔊 Прослушать правило</button>
             <div id="theory-text">
                 <h3>Сигналы регулировщика</h3>
                 <p>Если регулировщик обращен к вам грудью или спиной, а руки вытянуты в стороны или опущены — движение всех транспортных средств и пешеходов запрещено.</p>
@@ -119,15 +127,15 @@
     <!-- РАЗДЕЛ ПРАКТИКИ -->
     <div id="practice" class="section">
         <div class="card">
-            <button class="speak-btn" onclick="speakText('question-block')">🔊 Озвучить вопрос</button>
+            <button type="button" class="speak-btn" id="speak-practice">🔊 Озвучить вопрос</button>
             <div id="question-block">
                 <h3>Вопрос №1</h3>
                 <p>Разрешено ли вам продолжить движение, если регулировщик обращен к вам спиной, а его руки опущены?</p>
             </div>
             
-            <button class="answer-btn" onclick="checkAnswer(this, false)">1. Разрешено только направо</button>
-            <button class="answer-btn" onclick="checkAnswer(this, false)">2. Разрешено во всех направлениях</button>
-            <button class="answer-btn" onclick="checkAnswer(this, true)">3. Движение запрещено</button>
+            <button type="button" class="answer-btn" data-correct="false">1. Разрешено только направо</button>
+            <button type="button" class="answer-btn" data-correct="false">2. Разрешено во всех направлениях</button>
+            <button type="button" class="answer-btn" data-correct="true">3. Движение запрещено</button>
 
             <div id="explanation" class="explanation">
                 <strong>Пояснение:</strong> Спина и грудь регулировщика с опущенными или вытянутыми в стороны руками для водителей являются запрещающим сигналом (аналог красного света светофора).
@@ -136,43 +144,83 @@
     </div>
 
     <script>
-        // Инициализация Telegram Web App
-        const tg = window.Telegram.WebApp;
-        tg.expand();
-
-        // Переключение вкладок
-        function openTab(tabName) {
-            window.speechSynthesis.cancel(); // Остановить озвучку при переключении
-            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            document.getElementById(tabName).classList.add('active');
-            event.target.classList.add('active');
-        }
-
-        // Проверка ответа с анимацией
-        function checkAnswer(btn, isCorrect) {
-            const buttons = document.querySelectorAll('.answer-btn');
-            buttons.forEach(b => b.disabled = true);
-
-            if (isCorrect) {
-                btn.classList.add('correct');
-                if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-            } else {
-                btn.classList.add('wrong');
-                if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+        document.addEventListener('DOMContentLoaded', function() {
+            // Инициализация Telegram Web App с защитой от ошибок
+            let tg = null;
+            if (window.Telegram && window.Telegram.WebApp) {
+                tg = window.Telegram.WebApp;
+                tg.ready();
+                tg.expand();
             }
-            document.getElementById('explanation').style.display = 'block';
-        }
 
-        // Озвучка текста (читалка)
-        function speakText(elementId) {
-            window.speechSynthesis.cancel();
-            const text = document.getElementById(elementId).innerText;
-            const speech = new SpeechSynthesisUtterance(text);
-            speech.lang = 'ru-RU';
-            speech.rate = 1.0;
-            window.speechSynthesis.speak(speech);
-        }
+            // Переключение вкладок
+            const btnTheory = document.getElementById('btn-tab-theory');
+            const btnPractice = document.getElementById('btn-tab-practice');
+            const secTheory = document.getElementById('theory');
+            const secPractice = document.getElementById('practice');
+
+            btnTheory.addEventListener('click', function() {
+                stopSpeech();
+                btnTheory.classList.add('active');
+                btnPractice.classList.remove('active');
+                secTheory.classList.add('active');
+                secPractice.classList.remove('active');
+            });
+
+            btnPractice.addEventListener('click', function() {
+                stopSpeech();
+                btnPractice.classList.add('active');
+                btnTheory.classList.remove('active');
+                secPractice.classList.add('active');
+                secTheory.classList.remove('active');
+            });
+
+            // Проверка ответов
+            const answerBtns = document.querySelectorAll('.answer-btn');
+            answerBtns.forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    answerBtns.forEach(b => b.disabled = true);
+                    const isCorrect = btn.getAttribute('data-correct') === 'true';
+
+                    if (isCorrect) {
+                        btn.classList.add('correct');
+                        if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+                    } else {
+                        btn.classList.add('wrong');
+                        if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+                    }
+                    document.getElementById('explanation').style.display = 'block';
+                });
+            });
+
+            // Озвучка текста
+            function stopSpeech() {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                }
+            }
+
+            function speakText(elementId) {
+                if (!('speechSynthesis' in window)) {
+                    alert('К сожалению, встроенный браузер Telegram на вашем устройстве не поддерживает синтез речи.');
+                    return;
+                }
+                stopSpeech();
+                const text = document.getElementById(elementId).innerText;
+                const speech = new SpeechSynthesisUtterance(text);
+                speech.lang = 'ru-RU';
+                speech.rate = 1.0;
+                window.speechSynthesis.speak(speech);
+            }
+
+            document.getElementById('speak-theory').addEventListener('click', function() {
+                speakText('theory-text');
+            });
+
+            document.getElementById('speak-practice').addEventListener('click', function() {
+                speakText('question-block');
+            });
+        });
     </script>
 </body>
 </html>
