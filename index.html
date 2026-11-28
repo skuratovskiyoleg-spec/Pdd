@@ -56,6 +56,9 @@
             cursor: pointer;
             display: inline-block;
         }
+        .speak-btn.playing {
+            background: #e65100;
+        }
         .answer-btn {
             display: block;
             width: 100%;
@@ -145,7 +148,6 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            // Инициализация Telegram Web App с защитой от ошибок
             let tg = null;
             if (window.Telegram && window.Telegram.WebApp) {
                 tg = window.Telegram.WebApp;
@@ -160,7 +162,7 @@
             const secPractice = document.getElementById('practice');
 
             btnTheory.addEventListener('click', function() {
-                stopSpeech();
+                stopAllAudio();
                 btnTheory.classList.add('active');
                 btnPractice.classList.remove('active');
                 secTheory.classList.add('active');
@@ -168,7 +170,7 @@
             });
 
             btnPractice.addEventListener('click', function() {
-                stopSpeech();
+                stopAllAudio();
                 btnPractice.classList.add('active');
                 btnTheory.classList.remove('active');
                 secPractice.classList.add('active');
@@ -193,34 +195,67 @@
                 });
             });
 
-            // Озвучка текста
-            function stopSpeech() {
+            // Озвучка через аудио-поток (работает в Telegram WebView)
+            let currentAudio = null;
+
+            function stopAllAudio() {
+                if (currentAudio) {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                    currentAudio = null;
+                }
                 if ('speechSynthesis' in window) {
                     window.speechSynthesis.cancel();
                 }
+                document.querySelectorAll('.speak-btn').forEach(b => b.classList.remove('playing'));
             }
 
-            function speakText(elementId) {
-                if (!('speechSynthesis' in window)) {
-                    alert('К сожалению, встроенный браузер Telegram на вашем устройстве не поддерживает синтез речи.');
-                    return;
+            function speakText(elementId, btnElement) {
+                stopAllAudio();
+                const text = document.getElementById(elementId).innerText.trim();
+                btnElement.classList.add('playing');
+
+                // Разбиваем длинный текст на куски до 180 символов для стабильной озвучки
+                const chunks = text.match(/[^.!?]+[.!?]*/g) || [text];
+                let index = 0;
+
+                function playNextChunk() {
+                    if (index >= chunks.length) {
+                        btnElement.classList.remove('playing');
+                        return;
+                    }
+                    const chunk = encodeURIComponent(chunks[index].trim());
+                    const url = `https://google.com{chunk}&tl=ru&client=tw-ob`;
+                    
+                    currentAudio = new Audio(url);
+                    currentAudio.onended = function() {
+                        index++;
+                        playNextChunk();
+                    };
+                    currentAudio.onerror = function() {
+                        // Запасной вариант через системный голос
+                        btnElement.classList.remove('playing');
+                        if ('speechSynthesis' in window) {
+                            const speech = new SpeechSynthesisUtterance(text);
+                            speech.lang = 'ru-RU';
+                            window.speechSynthesis.speak(speech);
+                        }
+                    };
+                    currentAudio.play().catch(function() {
+                        btnElement.classList.remove('playing');
+                    });
                 }
-                stopSpeech();
-                const text = document.getElementById(elementId).innerText;
-                const speech = new SpeechSynthesisUtterance(text);
-                speech.lang = 'ru-RU';
-                speech.rate = 1.0;
-                window.speechSynthesis.speak(speech);
+
+                playNextChunk();
             }
 
             document.getElementById('speak-theory').addEventListener('click', function() {
-                speakText('theory-text');
+                speakText('theory-text', this);
             });
 
             document.getElementById('speak-practice').addEventListener('click', function() {
-                speakText('question-block');
+                speakText('question-block', this);
             });
         });
     </script>
 </body>
-</html>
