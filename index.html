@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="uk">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ПДД Помощник</title>
+    <title>ПДР України</title>
     <script src="https://telegram.org"></script>
     <style>
         body {
@@ -12,23 +12,74 @@
             color: var(--tg-theme-text-color, #222222);
             margin: 0;
             padding: 16px;
+            -webkit-tap-highlight-color: transparent;
         }
         .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
         .tab-btn {
-            flex: 1; padding: 14px; border: none; border-radius: 10px;
+            flex: 1; padding: 14px; border: none; border-radius: 12px;
             background: #e0e0e0; color: #333; font-weight: bold; font-size: 16px;
+            transition: background-color 0.2s;
         }
         .tab-btn.active { background: #2481cc; color: #ffffff; }
         .section { display: none; }
         .section.active { display: block; }
+
+        /* Сетка разделов теории */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .menu-item {
+            background: #ffffff;
+            color: #222222;
+            padding: 20px 12px;
+            border-radius: 14px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+        .menu-item:active { transform: scale(0.96); }
+        .menu-icon { font-size: 36px; margin-bottom: 8px; display: block; }
+        .menu-title { font-weight: bold; font-size: 15px; line-height: 1.3; }
+
+        /* Кнопка Назад */
+        .back-btn {
+            background: #e9ecef;
+            color: #333;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Карточки теории и тестов */
         .card {
             background: #ffffff; color: #222222; padding: 16px;
-            border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 16px;
+            border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 16px;
+        }
+        .card-img {
+            width: 100%;
+            max-height: 220px;
+            object-fit: contain;
+            border-radius: 8px;
+            margin: 10px 0;
+            background: #f8f9fa;
         }
         .speak-btn {
-            background: #ff9800; color: #ffffff; border: none; padding: 12px 18px;
-            border-radius: 8px; font-size: 15px; font-weight: bold; margin-bottom: 12px;
+            background: #ff9800; color: #ffffff; border: none; padding: 10px 16px;
+            border-radius: 8px; font-size: 14px; font-weight: bold; margin-bottom: 10px;
         }
+        .speak-btn.playing { background: #e65100; }
+
+        /* Кнопки ответов в тестах */
         .answer-btn {
             display: block; width: 100%; text-align: left; padding: 14px; margin: 10px 0;
             border: 2px solid #ddd; border-radius: 10px; background: #ffffff;
@@ -46,47 +97,120 @@
         }
         .correct { background-color: #d4edda !important; border-color: #28a745 !important; color: #155724 !important; animation: pop 0.4s ease; }
         .wrong { background-color: #f8d7da !important; border-color: #dc3545 !important; color: #721c24 !important; animation: shake 0.4s ease; }
-        .explanation { display: none; margin-top: 14px; padding: 12px; background: #eef6ff; color: #111; border-radius: 8px; font-size: 14px; }
+        .explanation { display: none; margin-top: 14px; padding: 12px; background: #eef6ff; color: #111; border-radius: 8px; font-size: 14px; line-height: 1.4; }
     </style>
 </head>
 <body>
 
     <div class="tabs">
-        <button type="button" class="tab-btn active" id="btn-tab-theory">📖 Теория</button>
-        <button type="button" class="tab-btn" id="btn-tab-practice">🚗 Практика</button>
+        <button type="button" class="tab-btn active" id="btn-tab-theory">📖 Теорія</button>
+        <button type="button" class="tab-btn" id="btn-tab-tests">🚗 Тести</button>
     </div>
 
     <!-- РАЗДЕЛ ТЕОРИИ -->
     <div id="theory" class="section active">
-        <div class="card">
-            <button type="button" class="speak-btn" id="speak-theory">🔊 Прослушать правило</button>
-            <audio id="audio-rule1" src="rule1.mp3" preload="auto"></audio>
-            <div id="theory-text">
-                <h3>Сигналы регулировщика</h3>
-                <p>Если регулировщик обращен к вам грудью или спиной, а руки вытянуты в стороны или опущены — движение всех транспортных средств и пешеходов запрещено.</p>
+        <!-- Главное меню разделов -->
+        <div id="theory-menu" class="menu-grid">
+            <div class="menu-item" data-category="rules">
+                <span class="menu-icon">📘</span>
+                <span class="menu-title">Правила дорожнього руху</span>
             </div>
+            <div class="menu-item" data-category="signs">
+                <span class="menu-icon">⚠️</span>
+                <span class="menu-title">Дорожні знаки</span>
+            </div>
+            <div class="menu-item" data-category="markings">
+                <span class="menu-icon">🛣️</span>
+                <span class="menu-title">Дорожня розмітка</span>
+            </div>
+            <div class="menu-item" data-category="regulator">
+                <span class="menu-icon">👮</span>
+                <span class="menu-title">Сигнали регулювальника</span>
+            </div>
+        </div>
+
+        <!-- Контейнер для просмотра выбранного раздела -->
+        <div id="theory-content" style="display: none;">
+            <button type="button" class="back-btn" id="btn-back-theory">⬅ Назад до розділів</button>
+            <div id="theory-cards-list"></div>
         </div>
     </div>
 
-    <!-- РАЗДЕЛ ПРАКТИКИ -->
-    <div id="practice" class="section">
+    <!-- РАЗДЕЛ ТЕСТОВ -->
+    <div id="tests" class="section">
         <div class="card">
             <div id="question-block">
-                <h3>Вопрос №1</h3>
-                <p>Разрешено ли вам продолжить движение, если регулировщик обращен к вам спиной, а его руки опущены?</p>
+                <h3>Питання №1</h3>
+                <p>Чи дозволено вам продовжити рух, якщо регулювальник звернений до вас спиною, а його руки опущені?</p>
             </div>
             
-            <button type="button" class="answer-btn" data-correct="false">1. Разрешено только направо</button>
-            <button type="button" class="answer-btn" data-correct="false">2. Разрешено во всех направлениях</button>
-            <button type="button" class="answer-btn" data-correct="true">3. Движение запрещено</button>
+            <button type="button" class="answer-btn" data-correct="false">1. Дозволено тільки праворуч</button>
+            <button type="button" class="answer-btn" data-correct="false">2. Дозволено в усіх напрямках</button>
+            <button type="button" class="answer-btn" data-correct="true">3. Рух заборонено</button>
 
             <div id="explanation" class="explanation">
-                <strong>Пояснение:</strong> Спина и грудь регулировщика с опущенными или вытянутыми в стороны руками для водителей являются запрещающим сигналом.
+                <strong>Пояснення (п. 8.8 ПДР України):</strong> Спина та груди регулювальника з опущеними або витягнутими в сторони руками для водіїв є заборонним сигналом (аналог червоного сигналу світлофора).
             </div>
         </div>
     </div>
 
+    <!-- Единый невидимый аудиоплеер -->
+    <audio id="global-audio" preload="none"></audio>
+
     <script>
+        // ==========================================
+        // БАЗА ТЕОРИИ (ЗДЕСЬ ДОБАВЛЯЮТСЯ НОВЫЕ КАРТОЧКИ)
+        // ==========================================
+        const theoryDatabase = {
+            rules: [
+                {
+                    title: "1. Загальні положення (п. 1.1 ПДР)",
+                    text: "Ці Правила відповідно до Закону України «Про дорожній рух» встановлюють єдиний порядок дорожнього руху на всій території України.",
+                    image: "", // Сюда можно вписать имя картинки, например: "rules1.jpg"
+                    audio: ""  // Сюда имя аудиофайла, например: "rules1.mp3"
+                },
+                {
+                    title: "2. Обов'язки водіїв (п. 2.1 ПДР)",
+                    text: "Водій механічного транспортного засобу повинен мати при собі: посвідчення водія на право керування транспортним засобом відповідної категорії та реєстраційний документ на транспортний засіб.",
+                    image: "",
+                    audio: ""
+                }
+            ],
+            signs: [
+                {
+                    title: "Знак 2.1 «Дати дорогу»",
+                    text: "Водій повинен дати дорогу транспортним засобам, що під'їжджають до нерегульованого перехрестя по головній дорозі, а за наявності таблички 7.8 — транспортним засобам, що рухаються по головній дорозі.",
+                    image: "", // Например: "sign_2_1.png"
+                    audio: ""
+                },
+                {
+                    title: "Знак 2.2 «Проїзд без зупинки заборонено»",
+                    text: "Забороняється проїзд без зупинки перед розміткою 1.12 (стоп-лінія), а якщо її немає — перед знаком. Необхідно дати дорогу транспортним засобам, що рухаються дорогою, яка перетинається.",
+                    image: "",
+                    audio: ""
+                }
+            ],
+            markings: [
+                {
+                    title: "Розмітка 1.1 (Вузька суцільна лінія)",
+                    text: "Поділяє транспортні потоки протилежних напрямків і позначає межі смуг руху на дорогах; позначає межі проїзної частини, на які в'їзд заборонено. Лінію 1.1 перетинати забороняється.",
+                    image: "",
+                    audio: ""
+                }
+            ],
+            regulator: [
+                {
+                    title: "Сигнал №1: Руки витягнуті в сторони або опущені",
+                    text: "Якщо регулювальник звернений до вас грудьми або спиною, а руки витягнуты в сторони чи опущені — рух усіх транспортних засобів і пішоходів заборонено. З боку лівого і правого боків — дозволено рух трамваю прямо, нерейковим ТЗ — прямо і праворуч.",
+                    image: "",
+                    audio: "rule1.mp3" // Подключен ваш готовый файл!
+                }
+            ]
+        };
+
+        // ==========================================
+        // ЛОГИКА РАБОТЫ ПРИЛОЖЕНИЯ
+        // ==========================================
         document.addEventListener('DOMContentLoaded', function() {
             let tg = null;
             if (window.Telegram && window.Telegram.WebApp) {
@@ -95,66 +219,7 @@
                 tg.expand();
             }
 
-            const audioRule = document.getElementById('audio-rule1');
-            const btnSpeak = document.getElementById('speak-theory');
+            const audioPlayer = document.getElementById('global-audio');
+            let currentPlayBtn = null;
 
-            btnSpeak.addEventListener('click', function() {
-                if (audioRule.paused) {
-                    audioRule.play().then(() => {
-                        btnSpeak.innerText = '⏸ Пауза';
-                    }).catch(err => {
-                        alert('Ошибка запуска аудио: ' + err.message);
-                    });
-                } else {
-                    audioRule.pause();
-                    btnSpeak.innerText = '🔊 Прослушать правило';
-                }
-            });
-
-            audioRule.addEventListener('ended', function() {
-                btnSpeak.innerText = '🔊 Прослушать правило';
-            });
-
-            // Вкладки
-            const btnTheory = document.getElementById('btn-tab-theory');
-            const btnPractice = document.getElementById('btn-tab-practice');
-            const secTheory = document.getElementById('theory');
-            const secPractice = document.getElementById('practice');
-
-            btnTheory.addEventListener('click', function() {
-                btnTheory.classList.add('active');
-                btnPractice.classList.remove('active');
-                secTheory.classList.add('active');
-                secPractice.classList.remove('active');
-            });
-
-            btnPractice.addEventListener('click', function() {
-                audioRule.pause();
-                btnSpeak.innerText = '🔊 Прослушать правило';
-                btnPractice.classList.add('active');
-                btnTheory.classList.remove('active');
-                secPractice.classList.add('active');
-                secTheory.classList.remove('active');
-            });
-
-            // Проверка ответов
-            const answerBtns = document.querySelectorAll('.answer-btn');
-            answerBtns.forEach(function(btn) {
-                btn.addEventListener('click', function() {
-                    answerBtns.forEach(b => b.disabled = true);
-                    const isCorrect = btn.getAttribute('data-correct') === 'true';
-
-                    if (isCorrect) {
-                        btn.classList.add('correct');
-                        if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-                    } else {
-                        btn.classList.add('wrong');
-                        if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
-                    }
-                    document.getElementById('explanation').style.display = 'block';
-                });
-            });
-        });
-    </script>
-</body>
-</html>
+            function stopAudio() {
