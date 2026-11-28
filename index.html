@@ -12,69 +12,28 @@
             color: var(--tg-theme-text-color, #222222);
             margin: 0;
             padding: 16px;
-            -webkit-tap-highlight-color: transparent;
         }
-        .tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
         .tab-btn {
-            flex: 1;
-            padding: 14px;
-            border: none;
-            border-radius: 10px;
-            background: #e0e0e0;
-            color: #333;
-            font-weight: bold;
-            font-size: 16px;
-            cursor: pointer;
+            flex: 1; padding: 14px; border: none; border-radius: 10px;
+            background: #e0e0e0; color: #333; font-weight: bold; font-size: 16px;
         }
-        .tab-btn.active {
-            background: #2481cc;
-            color: #ffffff;
-        }
+        .tab-btn.active { background: #2481cc; color: #ffffff; }
         .section { display: none; }
         .section.active { display: block; }
         .card {
-            background: var(--tg-theme-secondary-bg-color, #ffffff);
-            color: #222222;
-            padding: 16px;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-            margin-bottom: 16px;
+            background: #ffffff; color: #222222; padding: 16px;
+            border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 16px;
         }
         .speak-btn {
-            background: #ff9800;
-            color: #ffffff;
-            border: none;
-            padding: 10px 16px;
-            border-radius: 8px;
-            font-size: 15px;
-            font-weight: bold;
-            margin-bottom: 12px;
-            cursor: pointer;
-            display: inline-block;
-        }
-        .speak-btn.playing {
-            background: #e65100;
+            background: #ff9800; color: #ffffff; border: none; padding: 12px 18px;
+            border-radius: 8px; font-size: 15px; font-weight: bold; margin-bottom: 12px;
         }
         .answer-btn {
-            display: block;
-            width: 100%;
-            text-align: left;
-            padding: 14px;
-            margin: 10px 0;
-            border: 2px solid #ddd;
-            border-radius: 10px;
-            background: #ffffff;
-            color: #222222;
-            font-size: 15px;
-            cursor: pointer;
-            transition: transform 0.2s, background-color 0.3s;
+            display: block; width: 100%; text-align: left; padding: 14px; margin: 10px 0;
+            border: 2px solid #ddd; border-radius: 10px; background: #ffffff;
+            color: #222222; font-size: 15px; transition: transform 0.2s, background-color 0.3s;
         }
-        .answer-btn:active { transform: scale(0.97); }
-        
         @keyframes shake {
             0%, 100% { transform: translateX(0); }
             25% { transform: translateX(-8px); }
@@ -85,28 +44,9 @@
             50% { transform: scale(1.04); }
             100% { transform: scale(1); }
         }
-        .correct {
-            background-color: #d4edda !important;
-            border-color: #28a745 !important;
-            color: #155724 !important;
-            animation: pop 0.4s ease;
-        }
-        .wrong {
-            background-color: #f8d7da !important;
-            border-color: #dc3545 !important;
-            color: #721c24 !important;
-            animation: shake 0.4s ease;
-        }
-        .explanation {
-            display: none;
-            margin-top: 14px;
-            padding: 12px;
-            background: #eef6ff;
-            color: #111;
-            border-radius: 8px;
-            font-size: 14px;
-            line-height: 1.4;
-        }
+        .correct { background-color: #d4edda !important; border-color: #28a745 !important; color: #155724 !important; animation: pop 0.4s ease; }
+        .wrong { background-color: #f8d7da !important; border-color: #dc3545 !important; color: #721c24 !important; animation: shake 0.4s ease; }
+        .explanation { display: none; margin-top: 14px; padding: 12px; background: #eef6ff; color: #111; border-radius: 8px; font-size: 14px; }
     </style>
 </head>
 <body>
@@ -120,6 +60,7 @@
     <div id="theory" class="section active">
         <div class="card">
             <button type="button" class="speak-btn" id="speak-theory">🔊 Прослушать правило</button>
+            <audio id="audio-rule1" src="rule1.mp3" preload="auto"></audio>
             <div id="theory-text">
                 <h3>Сигналы регулировщика</h3>
                 <p>Если регулировщик обращен к вам грудью или спиной, а руки вытянуты в стороны или опущены — движение всех транспортных средств и пешеходов запрещено.</p>
@@ -130,7 +71,6 @@
     <!-- РАЗДЕЛ ПРАКТИКИ -->
     <div id="practice" class="section">
         <div class="card">
-            <button type="button" class="speak-btn" id="speak-practice">🔊 Озвучить вопрос</button>
             <div id="question-block">
                 <h3>Вопрос №1</h3>
                 <p>Разрешено ли вам продолжить движение, если регулировщик обращен к вам спиной, а его руки опущены?</p>
@@ -141,7 +81,7 @@
             <button type="button" class="answer-btn" data-correct="true">3. Движение запрещено</button>
 
             <div id="explanation" class="explanation">
-                <strong>Пояснение:</strong> Спина и грудь регулировщика с опущенными или вытянутыми в стороны руками для водителей являются запрещающим сигналом (аналог красного света светофора).
+                <strong>Пояснение:</strong> Спина и грудь регулировщика с опущенными или вытянутыми в стороны руками для водителей являются запрещающим сигналом.
             </div>
         </div>
     </div>
@@ -155,14 +95,33 @@
                 tg.expand();
             }
 
-            // Переключение вкладок
+            const audioRule = document.getElementById('audio-rule1');
+            const btnSpeak = document.getElementById('speak-theory');
+
+            btnSpeak.addEventListener('click', function() {
+                if (audioRule.paused) {
+                    audioRule.play().then(() => {
+                        btnSpeak.innerText = '⏸ Пауза';
+                    }).catch(err => {
+                        alert('Ошибка запуска аудио: ' + err.message);
+                    });
+                } else {
+                    audioRule.pause();
+                    btnSpeak.innerText = '🔊 Прослушать правило';
+                }
+            });
+
+            audioRule.addEventListener('ended', function() {
+                btnSpeak.innerText = '🔊 Прослушать правило';
+            });
+
+            // Вкладки
             const btnTheory = document.getElementById('btn-tab-theory');
             const btnPractice = document.getElementById('btn-tab-practice');
             const secTheory = document.getElementById('theory');
             const secPractice = document.getElementById('practice');
 
             btnTheory.addEventListener('click', function() {
-                stopAllAudio();
                 btnTheory.classList.add('active');
                 btnPractice.classList.remove('active');
                 secTheory.classList.add('active');
@@ -170,7 +129,8 @@
             });
 
             btnPractice.addEventListener('click', function() {
-                stopAllAudio();
+                audioRule.pause();
+                btnSpeak.innerText = '🔊 Прослушать правило';
                 btnPractice.classList.add('active');
                 btnTheory.classList.remove('active');
                 secPractice.classList.add('active');
@@ -194,68 +154,7 @@
                     document.getElementById('explanation').style.display = 'block';
                 });
             });
-
-            // Озвучка через аудио-поток (работает в Telegram WebView)
-            let currentAudio = null;
-
-            function stopAllAudio() {
-                if (currentAudio) {
-                    currentAudio.pause();
-                    currentAudio.currentTime = 0;
-                    currentAudio = null;
-                }
-                if ('speechSynthesis' in window) {
-                    window.speechSynthesis.cancel();
-                }
-                document.querySelectorAll('.speak-btn').forEach(b => b.classList.remove('playing'));
-            }
-
-            function speakText(elementId, btnElement) {
-                stopAllAudio();
-                const text = document.getElementById(elementId).innerText.trim();
-                btnElement.classList.add('playing');
-
-                // Разбиваем длинный текст на куски до 180 символов для стабильной озвучки
-                const chunks = text.match(/[^.!?]+[.!?]*/g) || [text];
-                let index = 0;
-
-                function playNextChunk() {
-                    if (index >= chunks.length) {
-                        btnElement.classList.remove('playing');
-                        return;
-                    }
-                    const chunk = encodeURIComponent(chunks[index].trim());
-                    const url = `https://google.com{chunk}&tl=ru&client=tw-ob`;
-                    
-                    currentAudio = new Audio(url);
-                    currentAudio.onended = function() {
-                        index++;
-                        playNextChunk();
-                    };
-                    currentAudio.onerror = function() {
-                        // Запасной вариант через системный голос
-                        btnElement.classList.remove('playing');
-                        if ('speechSynthesis' in window) {
-                            const speech = new SpeechSynthesisUtterance(text);
-                            speech.lang = 'ru-RU';
-                            window.speechSynthesis.speak(speech);
-                        }
-                    };
-                    currentAudio.play().catch(function() {
-                        btnElement.classList.remove('playing');
-                    });
-                }
-
-                playNextChunk();
-            }
-
-            document.getElementById('speak-theory').addEventListener('click', function() {
-                speakText('theory-text', this);
-            });
-
-            document.getElementById('speak-practice').addEventListener('click', function() {
-                speakText('question-block', this);
-            });
         });
     </script>
 </body>
+</html>
