@@ -17,7 +17,8 @@ body{font-family:sans-serif;background:#f4f4f9;color:#222;margin:0;padding:16px}
 .menu-title{font-weight:bold;font-size:15px}
 .signs-list{display:flex;flex-direction:column;gap:10px}
 .sign-cat-btn{background:#fff;padding:16px;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.07);font-weight:bold;font-size:15px;display:flex;align-items:center;gap:12px;border:none;text-align:left;width:100%}
-.back-btn{background:#e9ecef;border:none;padding:12px 16px;border-radius:10px;font-weight:bold;margin-bottom:16px}
+.back-btn,.next-btn{background:#e9ecef;border:none;padding:12px 16px;border-radius:10px;font-weight:bold;margin-bottom:16px}
+.next-btn{background:#2481cc;color:#fff;width:100%;margin-top:14px;margin-bottom:0;font-size:15px}
 .card{background:#fff;padding:16px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:16px}
 .card-img{width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin:10px 0}
 .speak-btn{background:#ff9800;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:bold;margin-bottom:10px}
@@ -57,43 +58,65 @@ body{font-family:sans-serif;background:#f4f4f9;color:#222;margin:0;padding:16px}
 <div id="theory-cards-list"></div>
 </div>
 </div>
-<div id="tests" class="section">
-<div class="card">
-<h3>Питання №1</h3>
-<p>Чи дозволено вам продовжити рух, якщо регулювальник звернений до вас спиною, а його руки опущені?</p>
-<button type="button" class="answer-btn" data-correct="false">1. Дозволено тільки праворуч</button>
-<button type="button" class="answer-btn" data-correct="false">2. Дозволено в усіх напрямках</button>
-<button type="button" class="answer-btn" data-correct="true">3. Рух заборонено</button>
-<div id="explanation" class="explanation"><strong>Пояснення:</strong> Спина та груди регулювальника з опущеними руками є заборонним сигналом.</div>
-</div>
-</div>
+<div id="tests" class="section"><div id="test-container"></div></div>
 <audio id="global-audio" preload="none"></audio>
 <script src="data.js"></script>
 <script>
 var tg=window.Telegram?window.Telegram.WebApp:null;if(tg){tg.ready();tg.expand();}
-var ap=document.getElementById('global-audio'),cpb=null,mode='main';
+var ap=document.getElementById('global-audio'),cpb=null,mode='main',tIdx=0,score=0;
 function stopA(){ap.pause();ap.currentTime=0;if(cpb){cpb.innerText='🔊 Прослухати';cpb.classList.remove('playing');cpb=null;}}
 ap.addEventListener('ended',stopA);
+function makeAudioBtn(src){
+var b=document.createElement('button');b.type='button';b.className='speak-btn';b.innerText='🔊 Прослухати';
+b.onclick=function(){if(cpb===this&&!ap.paused){stopA();}else{stopA();ap.src=src;var self=this;ap.play().then(function(){self.innerText='⏸ Пауза';self.classList.add('playing');cpb=self;});}};
+return b;
+}
 function render(items){
 var l=document.getElementById('theory-cards-list');l.innerHTML='';
 if(!items||!items.length){l.innerHTML='<div class="card"><p>У цьому розділі поки що немає матеріалів.</p></div>';return;}
 for(var j=0;j<items.length;j++){
 var d=items[j],c=document.createElement('div');c.className='card';
 var h=document.createElement('h3');h.innerText=d.title;c.appendChild(h);
-if(d.audio){var b=document.createElement('button');b.type='button';b.className='speak-btn';b.innerText='🔊 Прослухати';b.setAttribute('data-audio',d.audio);b.onclick=function(){var s=this.getAttribute('data-audio');if(cpb===this&&!ap.paused){stopA();}else{stopA();ap.src=s;var self=this;ap.play().then(function(){self.innerText='⏸ Пауза';self.classList.add('playing');cpb=self;});}};c.appendChild(b);}
+if(d.audio)c.appendChild(makeAudioBtn(d.audio));
 if(d.image){var img=document.createElement('img');img.src=d.image;img.className='card-img';c.appendChild(img);}
 var p=document.createElement('p');p.innerText=d.text;c.appendChild(p);l.appendChild(c);
 }}
+function renderTest(){
+var box=document.getElementById('test-container'),qs=(typeof theoryDatabase!=='undefined'&&theoryDatabase.tests)?theoryDatabase.tests:[];
+box.innerHTML='';
+if(!qs.length){box.innerHTML='<div class="card"><p>Тестів поки немає.</p></div>';return;}
+if(tIdx>=qs.length){
+box.innerHTML='<div class="card"><h3>Тест завершено! 🎉</h3><p>Правильних відповідей: <b>'+score+' з '+qs.length+'</b></p><button type="button" class="next-btn" id="btn-restart">🔄 Пройти ще раз</button></div>';
+document.getElementById('btn-restart').onclick=function(){tIdx=0;score=0;renderTest();};return;
+}
+var q=qs[tIdx],c=document.createElement('div');c.className='card';
+var h=document.createElement('h3');h.innerText='Питання '+(tIdx+1)+' з '+qs.length;c.appendChild(h);
+if(q.audio)c.appendChild(makeAudioBtn(q.audio));
+if(q.image){var img=document.createElement('img');img.src=q.image;img.className='card-img';c.appendChild(img);}
+var p=document.createElement('p');p.innerText=q.question;c.appendChild(p);
+var exp=document.createElement('div');exp.className='explanation';exp.innerHTML='<strong>Пояснення:</strong> '+(q.explanation||'');
+var nxt=document.createElement('button');nxt.type='button';nxt.className='next-btn';nxt.style.display='none';nxt.innerText=(tIdx+1<qs.length)?'Наступне питання ➡':'Завершити тест 🏁';
+nxt.onclick=function(){stopA();tIdx++;renderTest();};
+for(var i=0;i<q.options.length;i++){
+(function(idx){
+var btn=document.createElement('button');btn.type='button';btn.className='answer-btn';btn.innerText=q.options[idx];
+btn.onclick=function(){
+var all=c.querySelectorAll('.answer-btn');for(var k=0;k<all.length;k++)all[k].disabled=true;
+if(idx===q.correct){btn.classList.add('correct');score++;}else{btn.classList.add('wrong');all[q.correct].classList.add('correct');}
+exp.style.display='block';nxt.style.display='block';
+};c.appendChild(btn);
+})(i);
+}
+c.appendChild(exp);c.appendChild(nxt);box.appendChild(c);
+}
 document.getElementById('btn-tab-theory').onclick=function(){stopA();this.classList.add('active');document.getElementById('btn-tab-tests').classList.remove('active');document.getElementById('theory').classList.add('active');document.getElementById('tests').classList.remove('active');};
-document.getElementById('btn-tab-tests').onclick=function(){stopA();this.classList.add('active');document.getElementById('btn-tab-theory').classList.remove('active');document.getElementById('tests').classList.add('active');document.getElementById('theory').classList.remove('active');};
+document.getElementById('btn-tab-tests').onclick=function(){stopA();this.classList.add('active');document.getElementById('btn-tab-theory').classList.remove('active');document.getElementById('tests').classList.add('active');document.getElementById('theory').classList.remove('active');renderTest();};
 var mi=document.querySelectorAll('.menu-item');
 for(var i=0;i<mi.length;i++){mi[i].onclick=function(){var cat=this.getAttribute('data-category');document.getElementById('theory-menu').style.display='none';if(cat==='signs'){mode='signs';document.getElementById('signs-submenu').style.display='block';}else{mode='main';render(typeof theoryDatabase!=='undefined'?theoryDatabase[cat]:[]);document.getElementById('btn-back-theory').innerText='⬅ Назад до розділів';document.getElementById('theory-content').style.display='block';}};}
 var sc=document.querySelectorAll('.sign-cat-btn');
 for(var k=0;k<sc.length;k++){sc[k].onclick=function(){var g=this.getAttribute('data-group'),all=(typeof theoryDatabase!=='undefined'&&theoryDatabase.signs)?theoryDatabase.signs:[],f=[];for(var s=0;s<all.length;s++){var t=all[s].title||'';if(t.indexOf('Знак '+g+'.')===0||t.indexOf(g+'.')===0)f.push(all[s]);}render(f);document.getElementById('signs-submenu').style.display='none';document.getElementById('btn-back-theory').innerText='⬅ Назад до груп знаків';document.getElementById('theory-content').style.display='block';};}
 document.getElementById('btn-back-from-signs').onclick=function(){document.getElementById('signs-submenu').style.display='none';document.getElementById('theory-menu').style.display='grid';};
 document.getElementById('btn-back-theory').onclick=function(){stopA();document.getElementById('theory-content').style.display='none';if(mode==='signs')document.getElementById('signs-submenu').style.display='block';else document.getElementById('theory-menu').style.display='grid';};
-var ab=document.querySelectorAll('.answer-btn');
-for(var m=0;m<ab.length;m++){ab[m].onclick=function(){for(var n=0;n<ab.length;n++)ab[n].disabled=true;this.classList.add(this.getAttribute('data-correct')==='true'?'correct':'wrong');document.getElementById('explanation').style.display='block';};}
 </script>
 </body>
 </html>
