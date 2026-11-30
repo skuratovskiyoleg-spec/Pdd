@@ -3,173 +3,284 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ПДР України</title>
+    <title>ПДР України 2026</title>
     <script src="https://telegram.org"></script>
     <style>
-        body { font-family: sans-serif; background: #f4f4f9; color: #222; margin: 0; padding: 16px; }
-        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
-        .tab-btn { flex: 1; padding: 14px; border: none; border-radius: 12px; background: #e0e0e0; font-weight: bold; font-size: 16px; }
-        .tab-btn.active { background: #2481cc; color: #fff; }
-        .section { display: none; }
-        .section.active { display: block; }
-        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .menu-item { background: #fff; padding: 20px 12px; border-radius: 14px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-        .menu-icon { font-size: 36px; margin-bottom: 8px; display: block; }
-        .menu-title { font-weight: bold; font-size: 15px; }
-        .back-btn { background: #e9ecef; border: none; padding: 12px 16px; border-radius: 10px; font-weight: bold; margin-bottom: 16px; }
-        .card { background: #fff; padding: 16px; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 16px; }
-        .card-img { width: 100%; max-height: 220px; object-fit: contain; border-radius: 8px; margin: 10px 0; }
-        .speak-btn { background: #ff9800; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; margin-bottom: 10px; }
-        .speak-btn.playing { background: #e65100; }
-        .answer-btn { display: block; width: 100%; text-align: left; padding: 14px; margin: 10px 0; border: 2px solid #ddd; border-radius: 10px; background: #fff; font-size: 15px; }
-        .correct { background: #d4edda !important; border-color: #28a745 !important; color: #155724 !important; }
-        .wrong { background: #f8d7da !important; border-color: #dc3545 !important; color: #721c24 !important; }
-        .explanation { display: none; margin-top: 14px; padding: 12px; background: #eef6ff; border-radius: 8px; font-size: 14px; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--tg-theme-bg-color, #f4f4f9);
+            color: var(--tg-theme-text-color, #222222);
+            margin: 0;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+        .back-btn {
+            background: var(--tg-theme-secondary-bg-color, #e4e4e9);
+            color: var(--tg-theme-text-color, #222222);
+            border: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 12px;
+        }
+        h1 {
+            font-size: 20px;
+            margin: 0;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .menu-card {
+            background: var(--tg-theme-secondary-bg-color, #ffffff);
+            border-radius: 16px;
+            padding: 18px 12px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 75px;
+        }
+        .menu-card:active {
+            transform: scale(0.97);
+        }
+        .menu-title {
+            font-weight: 700;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+        .menu-sub {
+            font-size: 12px;
+            color: var(--tg-theme-hint-color, #888888);
+        }
+        .item-card {
+            background: var(--tg-theme-secondary-bg-color, #ffffff);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        .item-title {
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+        .item-text {
+            font-size: 14px;
+            line-height: 1.45;
+            margin-bottom: 10px;
+        }
+        .item-img {
+            max-width: 140px;
+            max-height: 140px;
+            display: block;
+            margin: 10px auto;
+            border-radius: 8px;
+        }
+        audio {
+            width: 100%;
+            height: 36px;
+            margin-top: 8px;
+        }
+        .hidden { display: none !important; }
     </style>
 </head>
 <body>
-    <div class="tabs">
-        <button type="button" class="tab-btn active" id="btn-tab-theory">📖 Теорія</button>
-        <button type="button" class="tab-btn" id="btn-tab-tests">🚗 Тести</button>
-    </div>
 
-    <div id="theory" class="section active">
-        <div id="theory-menu" class="menu-grid">
-            <div class="menu-item" data-category="rules"><span class="menu-icon">📘</span><span class="menu-title">Правила дорожнього руху</span></div>
-            <div class="menu-item" data-category="signs"><span class="menu-icon">⚠️</span><span class="menu-title">Дорожні знаки</span></div>
-            <div class="menu-item" data-category="markings"><span class="menu-icon">🛣️</span><span class="menu-title">Дорожня розмітка</span></div>
-            <div class="menu-item" data-category="regulator"><span class="menu-icon">👮</span><span class="menu-title">Сигнали регулювальника</span></div>
+    <!-- ГЛАВНОЕ МЕНЮ -->
+    <div id="main-screen">
+        <div class="header">
+            <h1>ПДР України 2026</h1>
         </div>
-        <div id="theory-content" style="display: none;">
-            <button type="button" class="back-btn" id="btn-back-theory">⬅ Назад до розділів</button>
-            <div id="theory-cards-list"></div>
-        </div>
-    </div>
-
-    <div id="tests" class="section">
-        <div class="card">
-            <h3>Питання №1</h3>
-            <p>Чи дозволено вам продовжити рух, якщо регулювальник звернений до вас спиною, а його руки опущені?</p>
-            <button type="button" class="answer-btn" data-correct="false">1. Дозволено тільки праворуч</button>
-            <button type="button" class="answer-btn" data-correct="false">2. Дозволено в усіх напрямках</button>
-            <button type="button" class="answer-btn" data-correct="true">3. Рух заборонено</button>
-            <div id="explanation" class="explanation"><strong>Пояснення:</strong> Спина та груди регулювальника з опущеними руками є заборонним сигналом.</div>
+        <div class="grid">
+            <div class="menu-card" onclick="openSection('rules')">
+                <div class="menu-title">Правила ПДР</div>
+                <div class="menu-sub">Розділи та пункти</div>
+            </div>
+            <div class="menu-card" onclick="openSignsMenu()">
+                <div class="menu-title">Дорожні знаки</div>
+                <div class="menu-sub">7 груп знаків</div>
+            </div>
+            <div class="menu-card" onclick="openSection('markings')">
+                <div class="menu-title">Дорожня розмітка</div>
+                <div class="menu-sub">Горизонтальна та вертикальна</div>
+            </div>
+            <div class="menu-card" onclick="openSection('fines')">
+                <div class="menu-title">Штрафи 2026</div>
+                <div class="menu-sub">Таблиця порушень</div>
+            </div>
         </div>
     </div>
 
-    <audio id="global-audio" preload="none"></audio>
-    <script src="data.js"></script>
+    <!-- МЕНЮ ПОДГРУПП ДОРОЖНЫХ ЗНАКОВ -->
+    <div id="signs-menu-screen" class="hidden">
+        <div class="header">
+            <button class="back-btn" onclick="goHome()">← Назад</button>
+            <h1>Дорожні знаки</h1>
+        </div>
+        <div class="grid" id="signs-groups-grid"></div>
+    </div>
+
+    <!-- ЭКРАН СПИСКА КАРТОЧЕК -->
+    <div id="content-screen" class="hidden">
+        <div class="header">
+            <button class="back-btn" id="content-back-btn">← Назад</button>
+            <h1 id="section-title">Розділ</h1>
+        </div>
+        <div id="items-container"></div>
+    </div>
+
     <script>
-        var tg = window.Telegram ? window.Telegram.WebApp : null;
-        if (tg) { tg.ready(); tg.expand(); }
+        const tg = window.Telegram.WebApp;
+        tg.expand();
 
-        var audioPlayer = document.getElementById('global-audio');
-        var currentPlayBtn = null;
-
-        function stopAudio() {
-            audioPlayer.pause();
-            audioPlayer.currentTime = 0;
-            if (currentPlayBtn) {
-                currentPlayBtn.innerText = '🔊 Прослухати';
-                currentPlayBtn.classList.remove('playing');
-                currentPlayBtn = null;
+        // 1. БАЗА ДАННЫХ: ПРАВИЛА, РАЗМЕТКА, ШТРАФЫ
+        const database = {
+            rules: {
+                title: "Правила ПДР",
+                items: [
+                    {
+                        title: "1. Загальні положення",
+                        text: "Правила дорожнього руху встановлюють єдиний порядок дорожнього руху на всій території України.",
+                        image: "",
+                        audio: "01_zagalni_polozhennya.mp3"
+                    }
+                ]
+            },
+            markings: {
+                title: "Дорожня розмітка",
+                items: [
+                    {
+                        title: "Розмітка 1.1 (Вузька суцільна лінія)",
+                        text: "Поділяє транспортні потоки протилежних напрямків. Перетинати суворо заборонено.",
+                        image: "",
+                        audio: ""
+                    }
+                ]
+            },
+            fines: {
+                title: "Штрафи 2026",
+                items: [
+                    {
+                        title: "Перевищення швидкості більш як на 20 км/год",
+                        text: "Штраф — 340 грн (ст. 122 ч.1 КУпАП).",
+                        image: "",
+                        audio: ""
+                    }
+                ]
             }
-        }
-        audioPlayer.addEventListener('ended', stopAudio);
-
-        document.getElementById('btn-tab-theory').onclick = function() {
-            stopAudio();
-            this.classList.add('active');
-            document.getElementById('btn-tab-tests').classList.remove('active');
-            document.getElementById('theory').classList.add('active');
-            document.getElementById('tests').classList.remove('active');
         };
 
-        document.getElementById('btn-tab-tests').onclick = function() {
-            stopAudio();
-            this.classList.add('active');
-            document.getElementById('btn-tab-theory').classList.remove('active');
-            document.getElementById('tests').classList.add('active');
-            document.getElementById('theory').classList.remove('active');
-        };
-
-        var menuItems = document.querySelectorAll('.menu-item');
-        for (var i = 0; i < menuItems.length; i++) {
-            menuItems[i].onclick = function() {
-                var cat = this.getAttribute('data-category');
-                var items = (typeof theoryDatabase !== 'undefined' && theoryDatabase[cat]) ? theoryDatabase[cat] : [];
-                var list = document.getElementById('theory-cards-list');
-                list.innerHTML = '';
-
-                for (var j = 0; j < items.length; j++) {
-                    var d = items[j];
-                    var card = document.createElement('div');
-                    card.className = 'card';
-
-                    var h = document.createElement('h3');
-                    h.innerText = d.title;
-                    card.appendChild(h);
-
-                    if (d.audio) {
-                        var b = document.createElement('button');
-                        b.type = 'button';
-                        b.className = 'speak-btn';
-                        b.innerText = '🔊 Прослухати';
-                        b.setAttribute('data-audio', d.audio);
-                        b.onclick = function() {
-                            var src = this.getAttribute('data-audio');
-                            if (currentPlayBtn === this && !audioPlayer.paused) {
-                                stopAudio();
-                            } else {
-                                stopAudio();
-                                audioPlayer.src = src;
-                                var self = this;
-                                audioPlayer.play().then(function() {
-                                    self.innerText = '⏸ Пауза';
-                                    self.classList.add('playing');
-                                    currentPlayBtn = self;
-                                });
-                            }
-                        };
-                        card.appendChild(b);
+        // 2. БАЗА ДАННЫХ: 7 ПОДГРУПП ДОРОЖНЫХ ЗНАКОВ
+        const signsGroups = {
+            warning: {
+                title: "Попереджувальні знаки",
+                countText: "1.1 – 1.41",
+                items: [
+                    {
+                        title: "Знак 1.1 Небезпечний поворот праворуч",
+                        text: "Заокруглення дороги радіусом менше 500 м поза населеними пунктами і менше 150 м — у населених пунктах.",
+                        image: "",
+                        audio: ""
                     }
-
-                    if (d.image) {
-                        var img = document.createElement('img');
-                        img.src = d.image;
-                        img.className = 'card-img';
-                        card.appendChild(img);
+                ]
+            },
+            priority: {
+                title: "Знаки пріоритету",
+                countText: "2.1 – 2.6",
+                items: [
+                    {
+                        title: "Знак 2.1 Дати дорогу",
+                        text: "Водій повинен дати дорогу транспортним засобам, що під'їжджають до нерегульованого перехрестя по головній дорозі.",
+                        image: "",
+                        audio: ""
+                    },
+                    {
+                        title: "Знак 2.3 Головна дорога",
+                        text: "Надається право першочергового проїзду нерегульованих перехресть.",
+                        image: "sign23.png",
+                        audio: ""
                     }
-
-                    var p = document.createElement('p');
-                    p.innerText = d.text;
-                    card.appendChild(p);
-                    list.appendChild(card);
-                }
-
-                document.getElementById('theory-menu').style.display = 'none';
-                document.getElementById('theory-content').style.display = 'block';
-            };
-        }
-
-        document.getElementById('btn-back-theory').onclick = function() {
-            stopAudio();
-            document.getElementById('theory-content').style.display = 'none';
-            document.getElementById('theory-menu').style.display = 'grid';
+                ]
+            },
+            prohibitory: {
+                title: "Заборонні знаки",
+                countText: "3.1 – 3.45",
+                items: [
+                    {
+                        title: "Знак 3.1 Рух заборонено",
+                        text: "Забороняється рух усіх транспортних засобів у випадках, коли початок пішохідної зони не позначено знаком 5.36.",
+                        image: "",
+                        audio: ""
+                    }
+                ]
+            },
+            mandatory: {
+                title: "Наказові знаки",
+                countText: "4.1 – 4.24",
+                items: [
+                    {
+                        title: "Знак 4.1 Рух прямо",
+                        text: "Рух лише у напрямках, указаних стрілками на знаках 4.1–4.6.",
+                        image: "",
+                        audio: ""
+                    }
+                ]
+            },
+            info: {
+                title: "Інформаційно-вказівні знаки",
+                countText: "5.1 – 5.93",
+                items: [
+                    {
+                        title: "Знак 5.1 Автомагістраль",
+                        text: "Дорога, на якій діють особливі вимоги Правил дорожнього руху, що встановлюють порядок руху на ній.",
+                        image: "",
+                        audio: ""
+                    }
+                ]
+            },
+            service: {
+                title: "Знаки сервісу",
+                countText: "6.1 – 6.26",
+                items: [
+                    {
+                        title: "Знак 6.1 Пункт першої медичної допомоги",
+                        text: "Інформує учасників дорожнього руху про розташування медичного пункту.",
+                        image: "",
+                        audio: ""
+                    }
+                ]
+            },
+            plates: {
+                title: "Таблички до дорожніх знаків",
+                countText: "7.1 – 7.28",
+                items: [
+                    {
+                        title: "Табличка 7.1.1 Відстань до об'єкта",
+                        text: "Позначає відстань від знака до початку небезпечної ділянки або місця запровадження відповідного обмеження.",
+                        image: "",
+                        audio: ""
+                    }
+                ]
+            }
         };
 
-        var ansBtns = document.querySelectorAll('.answer-btn');
-        for (var m = 0; m < ansBtns.length; m++) {
-            ansBtns[m].onclick = function() {
-                for (var n = 0; n < ansBtns.length; n++) ansBtns[n].disabled = true;
-                if (this.getAttribute('data-correct') === 'true') {
-                    this.classList.add('correct');
-                } else {
-                    this.classList.add('wrong');
-                }
-                document.getElementById('explanation').style.display = 'block';
-            };
+        // ФУНКЦИИ НАВИГАЦИИ
+        function hideAllScreens() {
+            document.getElementById('main-screen').classList.add('hidden');
+            document.getElementById('signs-menu-screen').classList.add('hidden');
+            document.getElementById('content-screen').classList.add('hidden');
         }
-    </script>
-</body>
-</html>
+
+        function goHome() {
+            hideAllScreens();
