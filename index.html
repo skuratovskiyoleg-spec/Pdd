@@ -1,366 +1,99 @@
-
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ПДР України</title>
-    <script src="https://telegram.org"></script>
-    <style>
-        body { font-family: sans-serif; background: #f4f4f9; color: #222; margin: 0; padding: 16px; }
-        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
-        .tab-btn { flex: 1; padding: 14px; border: none; border-radius: 12px; background: #e0e0e0; font-weight: bold; font-size: 16px; }
-        .tab-btn.active { background: #2481cc; color: #fff; }
-        .section { display: none; }
-        .section.active { display: block; }
-        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .menu-item { background: #fff; padding: 20px 12px; border-radius: 14px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08); cursor: pointer; }
-        .menu-icon { font-size: 36px; margin-bottom: 8px; display: block; }
-        .menu-title { font-weight: bold; font-size: 15px; }
-        .signs-list { display: flex; flex-direction: column; gap: 10px; }
-        .sign-cat-btn { background: #fff; padding: 16px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.07); font-weight: bold; font-size: 15px; display: flex; align-items: center; gap: 12px; cursor: pointer; border: none; text-align: left; }
-        .back-btn { background: #e9ecef; border: none; padding: 12px 16px; border-radius: 10px; font-weight: bold; margin-bottom: 16px; cursor: pointer; }
-        .card { background: #fff; padding: 16px; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 16px; }
-        .card-img { width: 100%; max-height: 220px; object-fit: contain; border-radius: 8px; margin: 10px 0; }
-        .speak-btn { background: #ff9800; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; margin-bottom: 10px; }
-        .speak-btn.playing { background: #e65100; }
-        .answer-btn { display: block; width: 100%; text-align: left; padding: 14px; margin: 10px 0; border: 2px solid #ddd; border-radius: 10px; background: #fff; font-size: 15px; }
-        .correct { background: #d4edda !important; border-color: #28a745 !important; color: #155724 !important; }
-        .wrong { background: #f8d7da !important; border-color: #dc3545 !important; color: #721c24 !important; }
-        .explanation { display: none; margin-top: 14px; padding: 12px; background: #eef6ff; border-radius: 8px; font-size: 14px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ПДР України</title>
+<script src="https://telegram.org"></script>
+<style>
+body{font-family:sans-serif;background:#f4f4f9;color:#222;margin:0;padding:16px}
+.tabs{display:flex;gap:10px;margin-bottom:20px}
+.tab-btn{flex:1;padding:14px;border:none;border-radius:12px;background:#e0e0e0;font-weight:bold;font-size:16px}
+.tab-btn.active{background:#2481cc;color:#fff}
+.section{display:none}.section.active{display:block}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.menu-item{background:#fff;padding:20px 12px;border-radius:14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08);cursor:pointer}
+.menu-icon{font-size:36px;margin-bottom:8px;display:block}
+.menu-title{font-weight:bold;font-size:15px}
+.signs-list{display:flex;flex-direction:column;gap:10px}
+.sign-cat-btn{background:#fff;padding:16px;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.07);font-weight:bold;font-size:15px;display:flex;align-items:center;gap:12px;border:none;text-align:left;width:100%}
+.back-btn{background:#e9ecef;border:none;padding:12px 16px;border-radius:10px;font-weight:bold;margin-bottom:16px}
+.card{background:#fff;padding:16px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:16px}
+.card-img{width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin:10px 0}
+.speak-btn{background:#ff9800;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:bold;margin-bottom:10px}
+.speak-btn.playing{background:#e65100}
+.answer-btn{display:block;width:100%;text-align:left;padding:14px;margin:10px 0;border:2px solid #ddd;border-radius:10px;background:#fff;font-size:15px}
+.correct{background:#d4edda!important;border-color:#28a745!important;color:#155724!important}
+.wrong{background:#f8d7da!important;border-color:#dc3545!important;color:#721c24!important}
+.explanation{display:none;margin-top:14px;padding:12px;background:#eef6ff;border-radius:8px;font-size:14px}
+</style>
 </head>
 <body>
-    <div class="tabs">
-        <button type="button" class="tab-btn active" id="btn-tab-theory">📖 Теорія</button>
-        <button type="button" class="tab-btn" id="btn-tab-tests">🚗 Тести</button>
-    </div>
-
-    <div id="theory" class="section active">
-        <div id="theory-menu" class="menu-grid">
-            <div class="menu-item" data-category="rules"><span class="menu-icon">📘</span><span class="menu-title">Правила дорожнього руху</span></div>
-            <div class="menu-item" data-category="signs"><span class="menu-icon">⚠️</span><span class="menu-title">Дорожні знаки</span></div>
-            <div class="menu-item" data-category="markings"><span class="menu-icon">🛣️</span><span class="menu-title">Дорожня розмітка</span></div>
-            <div class="menu-item" data-category="regulator"><span class="menu-icon">👮</span><span class="menu-title">Сигнали регулювальника</span></div>
-        </div>
-
-        <div id="signs-submenu" style="display: none;">
-            <button type="button" class="back-btn" id="btn-back-from-signs">⬅ Назад до розділів</button>
-            <div class="signs-list">
-                <button type="button" class="sign-cat-btn" data-group="1"><span>⚠️</span> 1. Попереджувальні знаки</button>
-                <button type="button" class="sign-cat-btn" data-group="2"><span>🛑</span> 2. Знаки пріоритету</button>
-                <button type="button" class="sign-cat-btn" data-group="3"><span>⛔</span> 3. Заборонні знаки</button>
-                <button type="button" class="sign-cat-btn" data-group="4"><span>🔵</span> 4. Наказові знаки</button>
-                <button type="button" class="sign-cat-btn" data-group="5"><span>🟦</span> 5. Інформаційно-вказівні знаки</button>
-                <button type="button" class="sign-cat-btn" data-group="6"><span>⛽</span> 6. Знаки сервісу</button>
-                <button type="button" class="sign-cat-btn" data-group="7"><span>🪧</span> 7. Таблички до дорожніх знаків</button>
-            </div>
-        </div>    <div id="tests" class="section">
-        <div class="card">
-            <h3>Питання №1</h3>
-            <p>Чи дозволено вам продовжити рух, якщо регулювальник звернений до вас спиною, а його руки опущені?</p>
-            <button type="button" class="answer-btn" data-correct="false">1. Дозволено тільки праворуч</button>
-            <button type="button" class="answer-btn" data-correct="false">2. Дозволено в усіх напрямках</button>
-            <button type="button" class="answer-btn" data-correct="true">3. Рух заборонено</button>
-            <div id="explanation" class="explanation"><strong>Пояснення:</strong> Спина та груди регулювальника з опущеними руками є заборонним сигналом.</div>
-        </div>
-    </div>
-
-    <audio id="global-audio" preload="none"></audio>
-    <script src="data.js"></script>
-    <script>
-        var tg = window.Telegram ? window.Telegram.WebApp : null;
-        if (tg) { tg.ready(); tg.expand(); }
-
-        var audioPlayer = document.getElementById('global-audio');
-        var currentPlayBtn = null;
-        var currentViewMode = 'main';
-
-        function stopAudio() {
-            audioPlayer.pause();
-            audioPlayer.currentTime = 0;
-            if (currentPlayBtn) {
-                currentPlayBtn.innerText = '🔊 Прослухати';
-                currentPlayBtn.classList.remove('playing');
-                currentPlayBtn = null;
-            }
-        }
-        audioPlayer.addEventListener('ended', stopAudio);
-
-        function renderCards(items) {
-            var list = document.getElementById('theory-cards-list');
-            list.innerHTML = '';
-
-            if (!items || items.length === 0) {
-                list.innerHTML = '<div class="card"><p>У цьому розділі поки що немає матеріалів.</p></div>';
-                return;
-            }
-
-            for (var j = 0; j < items.length; j++) {
-                var d = items[j];
-                var card = document.createElement('div');
-                card.className = 'card';
-
-                var h = document.createElement('h3');
-                h.innerText = d.title;
-                card.appendChild(h);
-
-                if (d.audio) {
-                    var b = document.createElement('button');
-                    b.type = 'button';
-                    b.className = 'speak-btn';
-                    b.innerText = '🔊 Прослухати';
-                    b.setAttribute('data-audio', d.audio);
-                    b.onclick = function() {
-                        var src = this.getAttribute('data-audio');
-                        if (currentPlayBtn === this && !audioPlayer.paused) {
-                            stopAudio();
-                        } else {
-                            stopAudio();
-                            audioPlayer.src = src;
-                            var self = this;
-                            audioPlayer.play().then(function() {
-                                self.innerText = '⏸ Пауза';
-                                self.classList.add('playing');
-                                currentPlayBtn = self;
-                            });
-                        }
-                    };
-                    card.appendChild(b);
-                }
-
-                if (d.image) {
-                    var img = document.createElement('img');
-                    img.src = d.image;
-                    img.className = 'card-img';
-                    card.appendChild(img);
-                }
-
-                var p = document.createElement('p');
-                p.innerText = d.text;
-                card.appendChild(p);
-                list.appendChild(card);
-            }
-        }
-
-        document.getElementById('btn-tab-theory').onclick = function() {
-            stopAudio();
-            this.classList.add('active');
-            document.getElementById('btn-tab-tests').classList.remove('active');
-            document.getElementById('theory').classList.add('active');
-            document.getElementById('tests').classList.remove('active');
-        };
-
-        document.getElementById('btn-tab-tests').onclick = function() {
-            stopAudio();
-            this.classList.add('active');
-            document.getElementById('btn-tab-theory').classList.remove('active');
-            document.getElementById('tests').classList.add('active');
-            document.getElementById('theory').classList.remove('active');
-        };
-
-        var menuItems = document.querySelectorAll('.menu-item');
-        for (var i = 0; i < menuItems.length; i++) {
-            menuItems[i].onclick = function() {
-                var cat = this.getAttribute('data-category');
-                document.getElementById('theory-menu').style.display = 'none';
-
-                if (cat === 'signs') {
-                    currentViewMode = 'signs';
-                    document.getElementById('signs-submenu').style.display = 'block';
-                } else {
-                    currentViewMode = 'main';
-                    var items = (typeof theoryDatabase !== 'undefined' && theoryDatabase[cat]) ? theoryDatabase[cat] : [];
-                    renderCards(items);
-                    document.getElementById('btn-back-theory').innerText = '⬅ Назад до розділів';
-                    document.getElementById('theory-content').style.display = 'block';
-                }
-            };
-        }
-
-        var signCatBtns = document.querySelectorAll('.sign-cat-btn');
-        for (var k = 0; k < signCatBtns.length; k++) {
-            signCatBtns[k].onclick = function() {
-                var groupNum = this.getAttribute('data-group');
-                var allSigns = (typeof theoryDatabase !== 'undefined' && theoryDatabase.signs) ? theoryDatabase.signs : [];
-                var filtered = [];
-
-                for (var s = 0; s < allSigns.length; s++) {
-                    var title = allSigns[s].title || '';
-                    if (title.indexOf('Знак ' + groupNum + '.') === 0 || title.indexOf(groupNum + '.') === 0) {
-                        filtered.push(allSigns[s]);
-                    }
-                }
-
-                renderCards(filtered);
-                document.getElementById('signs-submenu').style.display = 'none';
-                document.getElementById('btn-back-theory').innerText = '⬅ Назад до груп знаків';
-                document.getElementById('theory-content').style.display = 'block';
-            };
-        }
-
-        document.getElementById('btn-back-from-signs').onclick = function() {
-            document.getElementById('signs-submenu').style.display = 'none';
-            document.getElementById('theory-menu').style.display = 'grid';
-        };
-
-        document.getElementById('btn-back-theory').onclick = function() {
-            stopAudio();
-            document.getElementById('theory-content').style.display = 'none';
-            if (currentViewMode === 'signs') {
-                document.getElementById('signs-submenu').style.display = 'block';
-            } else {
-                document.getElementById('theory-menu').style.display = 'grid';
-            }
-        };
-
-        var ansBtns = document.querySelectorAll('.answer-btn');
-        for (var m = 0; m < ansBtns.length; m++) {
-            ansBtns[m].onclick = function() {
-                for (var n = 0; n < ansBtns.length; n++) ansBtns[n].disabled = true;
-                if (this.getAttribute('data-correct') === 'true') {
-                    this.classList.add('correct');
-                } else {
-                    this.classList.add('wrong');
-                }
-                document.getElementById('explanation').style.display = 'block';
-            };
-        }
-    </script>
-</body>
-</html>
-
-
-        <div id="theory-content" style="display: none;">
-            <button type="button" class="back-btn" id="btn-back-theory">⬅ Назад до розділів</button>
-            <div id="theory-cards-list"></div>
-        </div>
-    </div>
-
-    <div id="tests" class="section">
-        <div class="card">
-            <h3>Питання №1</h3>
-            <p>Чи дозволено вам продовжити рух, якщо регулювальник звернений до вас спиною, а його руки опущені?</p>
-            <button type="button" class="answer-btn" data-correct="false">1. Дозволено тільки праворуч</button>
-            <button type="button" class="answer-btn" data-correct="false">2. Дозволено в усіх напрямках</button>
-            <button type="button" class="answer-btn" data-correct="true">3. Рух заборонено</button>
-            <div id="explanation" class="explanation"><strong>Пояснення:</strong> Спина та груди регулювальника з опущеними руками є заборонним сигналом.</div>
-        </div>
-    </div>
-
-    <audio id="global-audio" preload="none"></audio>
-    <script src="data.js"></script>
-    <script>
-        var tg = window.Telegram ? window.Telegram.WebApp : null;
-        if (tg) { tg.ready(); tg.expand(); }
-
-        var audioPlayer = document.getElementById('global-audio');
-        var currentPlayBtn = null;
-
-        function stopAudio() {
-            audioPlayer.pause();
-            audioPlayer.currentTime = 0;
-            if (currentPlayBtn) {
-                currentPlayBtn.innerText = '🔊 Прослухати';
-                currentPlayBtn.classList.remove('playing');
-                currentPlayBtn = null;
-            }
-        }
-        audioPlayer.addEventListener('ended', stopAudio);
-
-        document.getElementById('btn-tab-theory').onclick = function() {
-            stopAudio();
-            this.classList.add('active');
-            document.getElementById('btn-tab-tests').classList.remove('active');
-            document.getElementById('theory').classList.add('active');
-            document.getElementById('tests').classList.remove('active');
-        };
-
-        document.getElementById('btn-tab-tests').onclick = function() {
-            stopAudio();
-            this.classList.add('active');
-            document.getElementById('btn-tab-theory').classList.remove('active');
-            document.getElementById('tests').classList.add('active');
-            document.getElementById('theory').classList.remove('active');
-        };
-
-        var menuItems = document.querySelectorAll('.menu-item');
-        for (var i = 0; i < menuItems.length; i++) {
-            menuItems[i].onclick = function() {
-                var cat = this.getAttribute('data-category');
-                var items = (typeof theoryDatabase !== 'undefined' && theoryDatabase[cat]) ? theoryDatabase[cat] : [];
-                var list = document.getElementById('theory-cards-list');
-                list.innerHTML = '';
-
-                for (var j = 0; j < items.length; j++) {
-                    var d = items[j];
-                    var card = document.createElement('div');
-                    card.className = 'card';
-
-                    var h = document.createElement('h3');
-                    h.innerText = d.title;
-                    card.appendChild(h);
-
-                    if (d.audio) {
-                        var b = document.createElement('button');
-                        b.type = 'button';
-                        b.className = 'speak-btn';
-                        b.innerText = '🔊 Прослухати';
-                        b.setAttribute('data-audio', d.audio);
-                        b.onclick = function() {
-                            var src = this.getAttribute('data-audio');
-                            if (currentPlayBtn === this && !audioPlayer.paused) {
-                                stopAudio();
-                            } else {
-                                stopAudio();
-                                audioPlayer.src = src;
-                                var self = this;
-                                audioPlayer.play().then(function() {
-                                    self.innerText = '⏸ Пауза';
-                                    self.classList.add('playing');
-                                    currentPlayBtn = self;
-                                });
-                            }
-                        };
-                        card.appendChild(b);
-                    }
-
-                    if (d.image) {
-                        var img = document.createElement('img');
-                        img.src = d.image;
-                        img.className = 'card-img';
-                        card.appendChild(img);
-                    }
-
-                    var p = document.createElement('p');
-                    p.innerText = d.text;
-                    card.appendChild(p);
-                    list.appendChild(card);
-                }
-
-                document.getElementById('theory-menu').style.display = 'none';
-                document.getElementById('theory-content').style.display = 'block';
-            };
-        }
-
-        document.getElementById('btn-back-theory').onclick = function() {
-            stopAudio();
-            document.getElementById('theory-content').style.display = 'none';
-            document.getElementById('theory-menu').style.display = 'grid';
-        };
-
-        var ansBtns = document.querySelectorAll('.answer-btn');
-        for (var m = 0; m < ansBtns.length; m++) {
-            ansBtns[m].onclick = function() {
-                for (var n = 0; n < ansBtns.length; n++) ansBtns[n].disabled = true;
-                if (this.getAttribute('data-correct') === 'true') {
-                    this.classList.add('correct');
-                } else {
-                    this.classList.add('wrong');
-                }
-                document.getElementById('explanation').style.display = 'block';
-            };
-        }
-    </script>
+<div class="tabs">
+<button type="button" class="tab-btn active" id="btn-tab-theory">📖 Теорія</button>
+<button type="button" class="tab-btn" id="btn-tab-tests">🚗 Тести</button>
+</div>
+<div id="theory" class="section active">
+<div id="theory-menu" class="menu-grid">
+<div class="menu-item" data-category="rules"><span class="menu-icon">📘</span><span class="menu-title">Правила дорожнього руху</span></div>
+<div class="menu-item" data-category="signs"><span class="menu-icon">⚠️</span><span class="menu-title">Дорожні знаки</span></div>
+<div class="menu-item" data-category="markings"><span class="menu-icon">🛣️</span><span class="menu-title">Дорожня розмітка</span></div>
+<div class="menu-item" data-category="regulator"><span class="menu-icon">👮</span><span class="menu-title">Сигнали регулювальника</span></div>
+</div>
+<div id="signs-submenu" style="display:none">
+<button type="button" class="back-btn" id="btn-back-from-signs">⬅ Назад до розділів</button>
+<div class="signs-list">
+<button type="button" class="sign-cat-btn" data-group="1"><span>⚠️</span> 1. Попереджувальні знаки</button>
+<button type="button" class="sign-cat-btn" data-group="2"><span>🛑</span> 2. Знаки пріоритету</button>
+<button type="button" class="sign-cat-btn" data-group="3"><span>⛔</span> 3. Заборонні знаки</button>
+<button type="button" class="sign-cat-btn" data-group="4"><span>🔵</span> 4. Наказові знаки</button>
+<button type="button" class="sign-cat-btn" data-group="5"><span>🟦</span> 5. Інформаційно-вказівні знаки</button>
+<button type="button" class="sign-cat-btn" data-group="6"><span>⛽</span> 6. Знаки сервісу</button>
+<button type="button" class="sign-cat-btn" data-group="7"><span>🪧</span> 7. Таблички до дорожніх знаків</button>
+</div>
+</div>
+<div id="theory-content" style="display:none">
+<button type="button" class="back-btn" id="btn-back-theory">⬅ Назад до розділів</button>
+<div id="theory-cards-list"></div>
+</div>
+</div>
+<div id="tests" class="section">
+<div class="card">
+<h3>Питання №1</h3>
+<p>Чи дозволено вам продовжити рух, якщо регулювальник звернений до вас спиною, а його руки опущені?</p>
+<button type="button" class="answer-btn" data-correct="false">1. Дозволено тільки праворуч</button>
+<button type="button" class="answer-btn" data-correct="false">2. Дозволено в усіх напрямках</button>
+<button type="button" class="answer-btn" data-correct="true">3. Рух заборонено</button>
+<div id="explanation" class="explanation"><strong>Пояснення:</strong> Спина та груди регулювальника з опущеними руками є заборонним сигналом.</div>
+</div>
+</div>
+<audio id="global-audio" preload="none"></audio>
+<script src="data.js"></script>
+<script>
+var tg=window.Telegram?window.Telegram.WebApp:null;if(tg){tg.ready();tg.expand();}
+var ap=document.getElementById('global-audio'),cpb=null,mode='main';
+function stopA(){ap.pause();ap.currentTime=0;if(cpb){cpb.innerText='🔊 Прослухати';cpb.classList.remove('playing');cpb=null;}}
+ap.addEventListener('ended',stopA);
+function render(items){
+var l=document.getElementById('theory-cards-list');l.innerHTML='';
+if(!items||!items.length){l.innerHTML='<div class="card"><p>У цьому розділі поки що немає матеріалів.</p></div>';return;}
+for(var j=0;j<items.length;j++){
+var d=items[j],c=document.createElement('div');c.className='card';
+var h=document.createElement('h3');h.innerText=d.title;c.appendChild(h);
+if(d.audio){var b=document.createElement('button');b.type='button';b.className='speak-btn';b.innerText='🔊 Прослухати';b.setAttribute('data-audio',d.audio);b.onclick=function(){var s=this.getAttribute('data-audio');if(cpb===this&&!ap.paused){stopA();}else{stopA();ap.src=s;var self=this;ap.play().then(function(){self.innerText='⏸ Пауза';self.classList.add('playing');cpb=self;});}};c.appendChild(b);}
+if(d.image){var img=document.createElement('img');img.src=d.image;img.className='card-img';c.appendChild(img);}
+var p=document.createElement('p');p.innerText=d.text;c.appendChild(p);l.appendChild(c);
+}}
+document.getElementById('btn-tab-theory').onclick=function(){stopA();this.classList.add('active');document.getElementById('btn-tab-tests').classList.remove('active');document.getElementById('theory').classList.add('active');document.getElementById('tests').classList.remove('active');};
+document.getElementById('btn-tab-tests').onclick=function(){stopA();this.classList.add('active');document.getElementById('btn-tab-theory').classList.remove('active');document.getElementById('tests').classList.add('active');document.getElementById('theory').classList.remove('active');};
+var mi=document.querySelectorAll('.menu-item');
+for(var i=0;i<mi.length;i++){mi[i].onclick=function(){var cat=this.getAttribute('data-category');document.getElementById('theory-menu').style.display='none';if(cat==='signs'){mode='signs';document.getElementById('signs-submenu').style.display='block';}else{mode='main';render(typeof theoryDatabase!=='undefined'?theoryDatabase[cat]:[]);document.getElementById('btn-back-theory').innerText='⬅ Назад до розділів';document.getElementById('theory-content').style.display='block';}};}
+var sc=document.querySelectorAll('.sign-cat-btn');
+for(var k=0;k<sc.length;k++){sc[k].onclick=function(){var g=this.getAttribute('data-group'),all=(typeof theoryDatabase!=='undefined'&&theoryDatabase.signs)?theoryDatabase.signs:[],f=[];for(var s=0;s<all.length;s++){var t=all[s].title||'';if(t.indexOf('Знак '+g+'.')===0||t.indexOf(g+'.')===0)f.push(all[s]);}render(f);document.getElementById('signs-submenu').style.display='none';document.getElementById('btn-back-theory').innerText='⬅ Назад до груп знаків';document.getElementById('theory-content').style.display='block';};}
+document.getElementById('btn-back-from-signs').onclick=function(){document.getElementById('signs-submenu').style.display='none';document.getElementById('theory-menu').style.display='grid';};
+document.getElementById('btn-back-theory').onclick=function(){stopA();document.getElementById('theory-content').style.display='none';if(mode==='signs')document.getElementById('signs-submenu').style.display='block';else document.getElementById('theory-menu').style.display='grid';};
+var ab=document.querySelectorAll('.answer-btn');
+for(var m=0;m<ab.length;m++){ab[m].onclick=function(){for(var n=0;n<ab.length;n++)ab[n].disabled=true;this.classList.add(this.getAttribute('data-correct')==='true'?'correct':'wrong');document.getElementById('explanation').style.display='block';};}
+</script>
 </body>
 </html>
