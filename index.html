@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -13,10 +14,12 @@
         .section { display: none; }
         .section.active { display: block; }
         .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .menu-item { background: #fff; padding: 20px 12px; border-radius: 14px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .menu-item { background: #fff; padding: 20px 12px; border-radius: 14px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08); cursor: pointer; }
         .menu-icon { font-size: 36px; margin-bottom: 8px; display: block; }
         .menu-title { font-weight: bold; font-size: 15px; }
-        .back-btn { background: #e9ecef; border: none; padding: 12px 16px; border-radius: 10px; font-weight: bold; margin-bottom: 16px; }
+        .signs-list { display: flex; flex-direction: column; gap: 10px; }
+        .sign-cat-btn { background: #fff; padding: 16px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.07); font-weight: bold; font-size: 15px; display: flex; align-items: center; gap: 12px; cursor: pointer; border: none; text-align: left; }
+        .back-btn { background: #e9ecef; border: none; padding: 12px 16px; border-radius: 10px; font-weight: bold; margin-bottom: 16px; cursor: pointer; }
         .card { background: #fff; padding: 16px; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 16px; }
         .card-img { width: 100%; max-height: 220px; object-fit: contain; border-radius: 8px; margin: 10px 0; }
         .speak-btn { background: #ff9800; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; margin-bottom: 10px; }
@@ -40,6 +43,20 @@
             <div class="menu-item" data-category="markings"><span class="menu-icon">🛣️</span><span class="menu-title">Дорожня розмітка</span></div>
             <div class="menu-item" data-category="regulator"><span class="menu-icon">👮</span><span class="menu-title">Сигнали регулювальника</span></div>
         </div>
+
+        <div id="signs-submenu" style="display: none;">
+            <button type="button" class="back-btn" id="btn-back-from-signs">⬅ Назад до розділів</button>
+            <div class="signs-list">
+                <button type="button" class="sign-cat-btn" data-group="1"><span>⚠️</span> 1. Попереджувальні знаки</button>
+                <button type="button" class="sign-cat-btn" data-group="2"><span>🛑</span> 2. Знаки пріоритету</button>
+                <button type="button" class="sign-cat-btn" data-group="3"><span>⛔</span> 3. Заборонні знаки</button>
+                <button type="button" class="sign-cat-btn" data-group="4"><span>🔵</span> 4. Наказові знаки</button>
+                <button type="button" class="sign-cat-btn" data-group="5"><span>🟦</span> 5. Інформаційно-вказівні знаки</button>
+                <button type="button" class="sign-cat-btn" data-group="6"><span>⛽</span> 6. Знаки сервісу</button>
+                <button type="button" class="sign-cat-btn" data-group="7"><span>🪧</span> 7. Таблички до дорожніх знаків</button>
+            </div>
+        </div>
+
         <div id="theory-content" style="display: none;">
             <button type="button" class="back-btn" id="btn-back-theory">⬅ Назад до розділів</button>
             <div id="theory-cards-list"></div>
