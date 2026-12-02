@@ -351,6 +351,51 @@ var sc=document.querySelectorAll('.sign-cat-btn');
 for(var k=0;k<sc.length;k++){sc[k].onclick=function(){var g=this.getAttribute('data-group'),all=(typeof theoryDatabase!=='undefined'&&theoryDatabase.signs)?theoryDatabase.signs:[],f=[];for(var s=0;s<all.length;s++){var t=all[s].title||'';if(t.indexOf('Знак '+g+'.')===0||t.indexOf(g+'.')===0)f.push(all[s]);}render(f);document.getElementById('signs-submenu').style.display='none';document.getElementById('btn-back-theory').innerText='⬅ Назад до груп знаків';document.getElementById('theory-content').style.display='block';};}
 document.getElementById('btn-back-from-signs').onclick=function(){document.getElementById('signs-submenu').style.display='none';document.getElementById('theory-menu').style.display='grid';};
 document.getElementById('btn-back-theory').onclick=function(){stopA();document.getElementById('theory-content').style.display='none';if(mode==='signs')document.getElementById('signs-submenu').style.display='block';else document.getElementById('theory-menu').style.display='grid';};
+function renderTopicQuestion(){
+stopA();
+var box=document.getElementById('test-container'),items=tState.list,idx=tState.idx,item=items[idx],q=item.data;
+box.innerHTML='';
+var top=document.createElement('div');
+top.style.cssText='display:flex;justify-content:space-between;align-items:center;margin-bottom:10px';
+var bk=document.createElement('button');bk.type='button';bk.className='back-btn';bk.style.marginBottom='0';bk.innerText='⬅ До тем';
+bk.onclick=function(){tState.view='topics';renderTest();};
+var cnt=document.createElement('b');cnt.innerText='Питання '+(idx+1)+' з '+items.length;
+top.appendChild(bk);top.appendChild(cnt);box.appendChild(top);
+
+var c=document.createElement('div');c.className='card';
+if(q.audio)c.appendChild(makeAudioBtn(q.audio));
+if(q.image){var img=document.createElement('img');img.src=q.image;img.className='card-img';c.appendChild(img);}
+var p=document.createElement('p');p.style.fontWeight='bold';p.innerText=q.question;c.appendChild(p);
+var exp=document.createElement('div');exp.className='explanation';exp.innerHTML='<b>Пояснення:</b> '+(q.explanation||'');
+
+var ch=savedAns[item.id];
+for(var i=0;i<q.options.length;i++){
+(function(oIdx){
+var b=document.createElement('button');b.type='button';b.className='answer-btn';b.innerText=q.options[oIdx];
+if(ch!==undefined){
+b.disabled=true;
+if(oIdx===q.correct)b.classList.add('correct');
+else if(oIdx===ch)b.classList.add('wrong');
+}else{
+b.onclick=function(){savedAns[item.id]=oIdx;saveState();if(oIdx!==q.correct)addErr(item.id);renderTopicQuestion();};
+}
+c.appendChild(b);
+})(i);
+}
+if(ch!==undefined)exp.style.display='block';
+c.appendChild(exp);
+
+var nav=document.createElement('div');nav.className='nav-row';
+var bPrev=document.createElement('button');bPrev.type='button';bPrev.className='nav-btn';bPrev.innerText='⬅ Назад';
+bPrev.disabled=(idx===0);
+bPrev.onclick=function(){if(tState.idx>0){tState.idx--;renderTopicQuestion();}};
+var bNext=document.createElement('button');bNext.type='button';bNext.className='nav-btn primary';
+bNext.innerText=(idx+1<items.length)?'Вперед ➡':'Завершити тему ✔';
+bNext.onclick=function(){if(tState.idx+1<items.length){tState.idx++;renderTopicQuestion();}else{tState.view='topics';renderTest();}};
+nav.appendChild(bPrev);nav.appendChild(bNext);
+c.appendChild(nav);box.appendChild(c);
+}
+
 </script>
 </body>
 </html>
