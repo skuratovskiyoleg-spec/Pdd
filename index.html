@@ -8,7 +8,7 @@
 <style>
 body{font-family:sans-serif;background:#f4f4f9;color:#222;margin:0;padding:16px}
 .tabs{display:flex;gap:10px;margin-bottom:20px}
-.tab-btn{flex:1;padding:14px;border:none;border-radius:12px;background:#e0e0e0;font-weight:bold;font-size:16px}
+.tab-btn{flex:1;padding:14px;border:none;border-radius:12px;background:#e0e0e0;font-weight:bold;font-size:16px;cursor:pointer}
 .tab-btn.active{background:#2481cc;color:#fff}
 .section{display:none}.section.active{display:block}
 .menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -16,17 +16,39 @@ body{font-family:sans-serif;background:#f4f4f9;color:#222;margin:0;padding:16px}
 .menu-icon{font-size:36px;margin-bottom:8px;display:block}
 .menu-title{font-weight:bold;font-size:15px}
 .signs-list{display:flex;flex-direction:column;gap:10px}
-.sign-cat-btn{background:#fff;padding:16px;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.07);font-weight:bold;font-size:15px;display:flex;align-items:center;gap:12px;border:none;text-align:left;width:100%}
-.back-btn,.next-btn{background:#e9ecef;border:none;padding:12px 16px;border-radius:10px;font-weight:bold;margin-bottom:16px}
-.next-btn{background:#2481cc;color:#fff;width:100%;margin-top:14px;margin-bottom:0;font-size:15px}
+.sign-cat-btn{background:#fff;padding:16px;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.07);font-weight:bold;font-size:15px;display:flex;align-items:center;gap:12px;border:none;text-align:left;width:100%;cursor:pointer}
+.back-btn,.next-btn,.nav-btn{background:#e9ecef;border:none;padding:12px 16px;border-radius:10px;font-weight:bold;cursor:pointer;font-size:14px}
+.back-btn{margin-bottom:16px}
+.next-btn{background:#2481cc;color:#fff;width:100%;margin-top:14px;font-size:15px}
 .card{background:#fff;padding:16px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:16px}
 .card-img{width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin:10px 0}
-.speak-btn{background:#ff9800;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:bold;margin-bottom:10px}
+.speak-btn{background:#ff9800;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:bold;margin-bottom:10px;cursor:pointer}
 .speak-btn.playing{background:#e65100}
-.answer-btn{display:block;width:100%;text-align:left;padding:14px;margin:10px 0;border:2px solid #ddd;border-radius:10px;background:#fff;font-size:15px}
+.answer-btn{display:block;width:100%;text-align:left;padding:14px;margin:10px 0;border:2px solid #ddd;border-radius:10px;background:#fff;font-size:15px;cursor:pointer}
 .correct{background:#d4edda!important;border-color:#28a745!important;color:#155724!important}
 .wrong{background:#f8d7da!important;border-color:#dc3545!important;color:#721c24!important}
-.explanation{display:none;margin-top:14px;padding:12px;background:#eef6ff;border-radius:8px;font-size:14px}
+.explanation{display:none;margin-top:14px;padding:12px;background:#eef6ff;border-radius:8px;font-size:14px;line-height:1.4}
+.mode-card{background:#fff;padding:16px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:12px;display:flex;align-items:center;gap:14px;cursor:pointer;border:none;width:100%;text-align:left}
+.mode-icon{font-size:32px;flex-shrink:0}
+.mode-info h3{margin:0 0 4px;font-size:16px}
+.mode-info p{margin:0;font-size:13px;color:#666}
+.topic-row{background:#fff;padding:14px;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.06);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.topic-main{flex:1;cursor:pointer}
+.topic-title{font-weight:bold;font-size:14px;margin-bottom:6px}
+.prog-bar{height:6px;background:#e9ecef;border-radius:4px;overflow:hidden;margin-bottom:4px}
+.prog-fill{height:100%;background:#28a745;transition:width .2s}
+.topic-stat{font-size:12px;color:#666}
+.reset-topic-btn{background:#f1f3f5;border:none;border-radius:8px;padding:8px 10px;font-size:14px;cursor:pointer}
+.q-pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px}
+.q-pill{min-width:34px;height:34px;border-radius:8px;border:1px solid #ced4da;background:#fff;font-weight:bold;font-size:13px;cursor:pointer;flex-shrink:0}
+.q-pill.active{border:2px solid #2481cc;background:#e7f3ff}
+.q-pill.done-ok{background:#d4edda;border-color:#28a745;color:#155724}
+.q-pill.done-err{background:#f8d7da;border-color:#dc3545;color:#721c24}
+.nav-row{display:flex;gap:10px;margin-top:14px}
+.nav-row .nav-btn{flex:1}
+.nav-btn.primary{background:#2481cc;color:#fff}
+.nav-btn:disabled{opacity:.45;cursor:default}
+.exam-bar{display:flex;justify-content:space-between;align-items:center;background:#fff;padding:10px 14px;border-radius:12px;margin-bottom:12px;font-weight:bold;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
 </style>
 </head>
 <body>
@@ -61,62 +83,3 @@ body{font-family:sans-serif;background:#f4f4f9;color:#222;margin:0;padding:16px}
 <div id="tests" class="section"><div id="test-container"></div></div>
 <audio id="global-audio" preload="none"></audio>
 <script src="data.js"></script>
-<script>
-var tg=window.Telegram?window.Telegram.WebApp:null;if(tg){tg.ready();tg.expand();}
-var ap=document.getElementById('global-audio'),cpb=null,mode='main',tIdx=0,score=0;
-function stopA(){ap.pause();ap.currentTime=0;if(cpb){cpb.innerText='🔊 Прослухати';cpb.classList.remove('playing');cpb=null;}}
-ap.addEventListener('ended',stopA);
-function makeAudioBtn(src){
-var b=document.createElement('button');b.type='button';b.className='speak-btn';b.innerText='🔊 Прослухати';
-b.onclick=function(){if(cpb===this&&!ap.paused){stopA();}else{stopA();ap.src=src;var self=this;ap.play().then(function(){self.innerText='⏸ Пауза';self.classList.add('playing');cpb=self;});}};
-return b;
-}
-function render(items){
-var l=document.getElementById('theory-cards-list');l.innerHTML='';
-if(!items||!items.length){l.innerHTML='<div class="card"><p>У цьому розділі поки що немає матеріалів.</p></div>';return;}
-for(var j=0;j<items.length;j++){
-var d=items[j],c=document.createElement('div');c.className='card';
-var h=document.createElement('h3');h.innerText=d.title;c.appendChild(h);
-if(d.audio)c.appendChild(makeAudioBtn(d.audio));
-if(d.image){var img=document.createElement('img');img.src=d.image;img.className='card-img';c.appendChild(img);}
-var p=document.createElement('p');p.innerText=d.text;c.appendChild(p);l.appendChild(c);
-}}
-function renderTest(){
-var box=document.getElementById('test-container'),qs=(typeof theoryDatabase!=='undefined'&&theoryDatabase.tests)?theoryDatabase.tests:[];
-box.innerHTML='';
-if(!qs.length){box.innerHTML='<div class="card"><p>Тестів поки немає.</p></div>';return;}
-if(tIdx>=qs.length){
-box.innerHTML='<div class="card"><h3>Тест завершено! 🎉</h3><p>Правильних відповідей: <b>'+score+' з '+qs.length+'</b></p><button type="button" class="next-btn" id="btn-restart">🔄 Пройти ще раз</button></div>';
-document.getElementById('btn-restart').onclick=function(){tIdx=0;score=0;renderTest();};return;
-}
-var q=qs[tIdx],c=document.createElement('div');c.className='card';
-var h=document.createElement('h3');h.innerText='Питання '+(tIdx+1)+' з '+qs.length;c.appendChild(h);
-if(q.audio)c.appendChild(makeAudioBtn(q.audio));
-if(q.image){var img=document.createElement('img');img.src=q.image;img.className='card-img';c.appendChild(img);}
-var p=document.createElement('p');p.innerText=q.question;c.appendChild(p);
-var exp=document.createElement('div');exp.className='explanation';exp.innerHTML='<strong>Пояснення:</strong> '+(q.explanation||'');
-var nxt=document.createElement('button');nxt.type='button';nxt.className='next-btn';nxt.style.display='none';nxt.innerText=(tIdx+1<qs.length)?'Наступне питання ➡':'Завершити тест 🏁';
-nxt.onclick=function(){stopA();tIdx++;renderTest();};
-for(var i=0;i<q.options.length;i++){
-(function(idx){
-var btn=document.createElement('button');btn.type='button';btn.className='answer-btn';btn.innerText=q.options[idx];
-btn.onclick=function(){
-var all=c.querySelectorAll('.answer-btn');for(var k=0;k<all.length;k++)all[k].disabled=true;
-if(idx===q.correct){btn.classList.add('correct');score++;}else{btn.classList.add('wrong');all[q.correct].classList.add('correct');}
-exp.style.display='block';nxt.style.display='block';
-};c.appendChild(btn);
-})(i);
-}
-c.appendChild(exp);c.appendChild(nxt);box.appendChild(c);
-}
-document.getElementById('btn-tab-theory').onclick=function(){stopA();this.classList.add('active');document.getElementById('btn-tab-tests').classList.remove('active');document.getElementById('theory').classList.add('active');document.getElementById('tests').classList.remove('active');};
-document.getElementById('btn-tab-tests').onclick=function(){stopA();this.classList.add('active');document.getElementById('btn-tab-theory').classList.remove('active');document.getElementById('tests').classList.add('active');document.getElementById('theory').classList.remove('active');renderTest();};
-var mi=document.querySelectorAll('.menu-item');
-for(var i=0;i<mi.length;i++){mi[i].onclick=function(){var cat=this.getAttribute('data-category');document.getElementById('theory-menu').style.display='none';if(cat==='signs'){mode='signs';document.getElementById('signs-submenu').style.display='block';}else{mode='main';render(typeof theoryDatabase!=='undefined'?theoryDatabase[cat]:[]);document.getElementById('btn-back-theory').innerText='⬅ Назад до розділів';document.getElementById('theory-content').style.display='block';}};}
-var sc=document.querySelectorAll('.sign-cat-btn');
-for(var k=0;k<sc.length;k++){sc[k].onclick=function(){var g=this.getAttribute('data-group'),all=(typeof theoryDatabase!=='undefined'&&theoryDatabase.signs)?theoryDatabase.signs:[],f=[];for(var s=0;s<all.length;s++){var t=all[s].title||'';if(t.indexOf('Знак '+g+'.')===0||t.indexOf(g+'.')===0)f.push(all[s]);}render(f);document.getElementById('signs-submenu').style.display='none';document.getElementById('btn-back-theory').innerText='⬅ Назад до груп знаків';document.getElementById('theory-content').style.display='block';};}
-document.getElementById('btn-back-from-signs').onclick=function(){document.getElementById('signs-submenu').style.display='none';document.getElementById('theory-menu').style.display='grid';};
-document.getElementById('btn-back-theory').onclick=function(){stopA();document.getElementById('theory-content').style.display='none';if(mode==='signs')document.getElementById('signs-submenu').style.display='block';else document.getElementById('theory-menu').style.display='grid';};
-</script>
-</body>
-</html>
