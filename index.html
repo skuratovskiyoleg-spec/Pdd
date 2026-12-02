@@ -7,7 +7,7 @@
 <script src="https://telegram.org"></script>
 <style>
 body{font-family:sans-serif;background:#f4f4f9;color:#222;margin:0;padding:16px}
-.tabs{display:flex;gap:10px;margin-bottom:20px}
+.tabs{display:flex;gap:10px;margin-bottom:18px}
 .tab-btn{flex:1;padding:14px;border:none;border-radius:12px;background:#e0e0e0;font-weight:bold;font-size:16px;cursor:pointer}
 .tab-btn.active{background:#2481cc;color:#fff}
 .section{display:none}.section.active{display:block}
@@ -16,9 +16,10 @@ body{font-family:sans-serif;background:#f4f4f9;color:#222;margin:0;padding:16px}
 .menu-icon{font-size:36px;margin-bottom:8px;display:block}
 .menu-title{font-weight:bold;font-size:15px}
 .signs-list{display:flex;flex-direction:column;gap:10px}
-.sign-cat-btn{background:#fff;padding:16px;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.07);font-weight:bold;font-size:15px;display:flex;align-items:center;gap:12px;border:none;text-align:left;width:100%;cursor:pointer}
+.sign-cat-btn,.mode-card{background:#fff;padding:16px;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.07);font-weight:bold;font-size:15px;display:flex;align-items:center;gap:12px;border:none;text-align:left;width:100%;cursor:pointer;margin-bottom:10px}
+.mode-info h3{margin:0 0 4px;font-size:16px}.mode-info p{margin:0;font-size:13px;color:#666;font-weight:normal}
 .back-btn,.next-btn,.nav-btn{background:#e9ecef;border:none;padding:12px 16px;border-radius:10px;font-weight:bold;cursor:pointer;font-size:14px}
-.back-btn{margin-bottom:16px}
+.back-btn{margin-bottom:14px}
 .next-btn{background:#2481cc;color:#fff;width:100%;margin-top:14px;font-size:15px}
 .card{background:#fff;padding:16px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:16px}
 .card-img{width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin:10px 0}
@@ -28,27 +29,19 @@ body{font-family:sans-serif;background:#f4f4f9;color:#222;margin:0;padding:16px}
 .correct{background:#d4edda!important;border-color:#28a745!important;color:#155724!important}
 .wrong{background:#f8d7da!important;border-color:#dc3545!important;color:#721c24!important}
 .explanation{display:none;margin-top:14px;padding:12px;background:#eef6ff;border-radius:8px;font-size:14px;line-height:1.4}
-.mode-card{background:#fff;padding:16px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:12px;display:flex;align-items:center;gap:14px;cursor:pointer;border:none;width:100%;text-align:left}
-.mode-icon{font-size:32px;flex-shrink:0}
-.mode-info h3{margin:0 0 4px;font-size:16px}
-.mode-info p{margin:0;font-size:13px;color:#666}
 .topic-row{background:#fff;padding:14px;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.06);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.topic-main{flex:1;cursor:pointer}
-.topic-title{font-weight:bold;font-size:14px;margin-bottom:6px}
+.topic-main{flex:1;cursor:pointer}.topic-title{font-weight:bold;font-size:14px;margin-bottom:6px}
 .prog-bar{height:6px;background:#e9ecef;border-radius:4px;overflow:hidden;margin-bottom:4px}
-.prog-fill{height:100%;background:#28a745;transition:width .2s}
-.topic-stat{font-size:12px;color:#666}
-.reset-topic-btn{background:#f1f3f5;border:none;border-radius:8px;padding:8px 10px;font-size:14px;cursor:pointer}
+.prog-fill{height:100%;background:#28a745}.topic-stat{font-size:12px;color:#666}
+.reset-btn{background:#f1f3f5;border:none;border-radius:8px;padding:8px 10px;font-size:14px;cursor:pointer}
 .q-pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px}
 .q-pill{min-width:34px;height:34px;border-radius:8px;border:1px solid #ced4da;background:#fff;font-weight:bold;font-size:13px;cursor:pointer;flex-shrink:0}
 .q-pill.active{border:2px solid #2481cc;background:#e7f3ff}
-.q-pill.done-ok{background:#d4edda;border-color:#28a745;color:#155724}
-.q-pill.done-err{background:#f8d7da;border-color:#dc3545;color:#721c24}
-.nav-row{display:flex;gap:10px;margin-top:14px}
-.nav-row .nav-btn{flex:1}
-.nav-btn.primary{background:#2481cc;color:#fff}
-.nav-btn:disabled{opacity:.45;cursor:default}
-.exam-bar{display:flex;justify-content:space-between;align-items:center;background:#fff;padding:10px 14px;border-radius:12px;margin-bottom:12px;font-weight:bold;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.q-pill.ok{background:#d4edda;border-color:#28a745;color:#155724}
+.q-pill.err{background:#f8d7da;border-color:#dc3545;color:#721c24}
+.nav-row{display:flex;gap:10px;margin-top:14px}.nav-row .nav-btn{flex:1}
+.nav-btn.primary{background:#2481cc;color:#fff}.nav-btn:disabled{opacity:.45}
+.exam-bar{display:flex;justify-content:space-between;background:#fff;padding:10px 14px;border-radius:12px;margin-bottom:12px;font-weight:bold;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
 </style>
 </head>
 <body>
@@ -104,7 +97,7 @@ if(d.image){var img=document.createElement('img');img.src=d.image;img.className=
 var p=document.createElement('p');p.innerText=d.text;c.appendChild(p);l.appendChild(c);
 }}
 
-var TOPIC_NAMES={
+var TOPICS={
 "1":"Розділ 1. Загальні положення",
 "2":"Розділ 2. Обов'язки і права водіїв",
 "3":"Розділ 3. Рух із спеціальними сигналами",
@@ -117,34 +110,35 @@ var TOPIC_NAMES={
 "9":"Розділ 9. Попереджувальні сигнали",
 "10":"Розділ 10. Початок руху та зміна напрямку"
 };
-var savedAns=JSON.parse(localStorage.getItem('pdr_ans')||'{}');
-var savedErr=JSON.parse(localStorage.getItem('pdr_err')||'[]');
-function saveState(){localStorage.setItem('pdr_ans',JSON.stringify(savedAns));localStorage.setItem('pdr_err',JSON.stringify(savedErr));}
+var savedAns=JSON.parse(localStorage.getItem('pdr_ans_v2')||'{}');
+var savedErr=JSON.parse(localStorage.getItem('pdr_err_v2')||'[]');
+function saveState(){localStorage.setItem('pdr_ans_v2',JSON.stringify(savedAns));localStorage.setItem('pdr_err_v2',JSON.stringify(savedErr));}
 function addErr(id){if(savedErr.indexOf(id)===-1){savedErr.push(id);saveState();}}
-function delErr(id){var idx=savedErr.indexOf(id);if(idx!==-1){savedErr.splice(idx,1);saveState();}}
+function delErr(id){var x=savedErr.indexOf(id);if(x!==-1){savedErr.splice(x,1);saveState();}}
 
 function getAllQ(){
 var raw=(typeof theoryDatabase!=='undefined'&&theoryDatabase.tests)?theoryDatabase.tests:[];
 return raw.map(function(q,i){
-var m=(q.question||'').match(/^(\d+\.\d+|\d+)\./);
-var sec=m?m[1]:"Інше";
-return {id:m?q.question.split(' ')[0]:('q'+i),sec:sec,data:q};
+var t=q.question||'',sec="1";
+if(/^8\.1\./.test(t))sec="8.1";
+else if(/^8\.2\./.test(t))sec="8.2";
+else{var m=t.match(/^(\d+)\.\d+/);if(m)sec=m[1];}
+return {id:'q_'+sec+'_'+i,sec:sec,data:q};
 });
 }
-
-var tState={view:'menu',sec:null,list:[],idx:0,examAns:{},examErrs:0,examLog:[],timer:null,secLeft:1200};
-function clearExamTimer(){if(tState.timer){clearInterval(tState.timer);tState.timer=null;}}
+var tState={view:'menu',list:[],idx:0,examErrs:0,examLog:[],timer:null,secLeft:1200};
+function stopTimer(){if(tState.timer){clearInterval(tState.timer);tState.timer=null;}}
 function renderTest(){
-stopA();clearExamTimer();
+stopA();stopTimer();
 var box=document.getElementById('test-container'),all=getAllQ();
 box.innerHTML='';
 if(!all.length){box.innerHTML='<div class="card"><p>Тестів поки немає.</p></div>';return;}
 
 if(tState.view==='menu'){
 box.innerHTML=
-'<button type="button" class="mode-card" id="m-topics"><span class="mode-icon">📚</span><div class="mode-info"><h3>Тренування за темами</h3><p>Розділи ПДР (усього '+all.length+' питань) з поверненням назад</p></div></button>'+
-'<button type="button" class="mode-card" id="m-exam"><span class="mode-icon">⏱️</span><div class="mode-info"><h3>Екзамен (як у СЦ МВС)</h3><p>20 випадкових питань • 20 хвилин • макс. 2 помилки</p></div></button>'+
-'<button type="button" class="mode-card" id="m-errors"><span class="mode-icon">❌</span><div class="mode-info"><h3>Робота над помилками ('+savedErr.length+')</h3><p>Питання, у яких були допущені помилки</p></div></button>';
+'<button type="button" class="mode-card" id="m-topics"><span style="font-size:30px">📚</span><div class="mode-info"><h3>Тренування за темами</h3><p>Розділи ПДР ('+all.length+' питань) з поверненням назад</p></div></button>'+
+'<button type="button" class="mode-card" id="m-exam"><span style="font-size:30px">⏱️</span><div class="mode-info"><h3>Екзамен (як у СЦ МВС)</h3><p>20 випадкових питань • 20 хв • макс. 2 помилки</p></div></button>'+
+'<button type="button" class="mode-card" id="m-errors"><span style="font-size:30px">❌</span><div class="mode-info"><h3>Робота над помилками ('+savedErr.length+')</h3><p>Питання, у яких були помилки</p></div></button>';
 document.getElementById('m-topics').onclick=function(){tState.view='topics';renderTest();};
 document.getElementById('m-exam').onclick=startExam;
 document.getElementById('m-errors').onclick=startErrors;
@@ -152,126 +146,103 @@ return;
 }
 
 if(tState.view==='topics'){
-var back=document.createElement('button');back.type='button';back.className='back-btn';back.innerText='⬅ Назад до режимів';
-back.onclick=function(){tState.view='menu';renderTest();};box.appendChild(back);
+var bk=document.createElement('button');bk.type='button';bk.className='back-btn';bk.innerText='⬅ Назад до режимів';
+bk.onclick=function(){tState.view='menu';renderTest();};box.appendChild(bk);
 var groups={},order=[];
-all.forEach(function(item){if(!groups[item.sec]){groups[item.sec]=[];order.push(item.sec);}groups[item.sec].push(item);});
+all.forEach(function(it){if(!groups[it.sec]){groups[it.sec]=[];order.push(it.sec);}groups[it.sec].push(it);});
 order.forEach(function(sec){
 var items=groups[sec],done=0;
 items.forEach(function(it){if(savedAns[it.id]!==undefined)done++;});
 var pct=Math.round((done/items.length)*100);
 var row=document.createElement('div');row.className='topic-row';
-row.innerHTML='<div class="topic-main"><div class="topic-title">'+(TOPIC_NAMES[sec]||('Розділ '+sec))+'</div><div class="prog-bar"><div class="prog-fill" style="width:'+pct+'%"></div></div><div class="topic-stat">Пройдено: '+done+' з '+items.length+' ('+pct+'%)</div></div><button type="button" class="reset-topic-btn" title="Скинути прогрес">🔄</button>';
+row.innerHTML='<div class="topic-main"><div class="topic-title">'+(TOPICS[sec]||('Розділ '+sec))+'</div><div class="prog-bar"><div class="prog-fill" style="width:'+pct+'%"></div></div><div class="topic-stat">Пройдено: '+done+' з '+items.length+' ('+pct+'%)</div></div><button type="button" class="reset-btn" title="Скинути">🔄</button>';
 row.querySelector('.topic-main').onclick=function(){
-tState.view='quiz_topic';tState.sec=sec;tState.list=items;
-var firstUn=0;for(var k=0;k<items.length;k++){if(savedAns[items[k].id]===undefined){firstUn=k;break;}}
-tState.idx=firstUn;renderTopicQuestion();
+tState.view='topic_q';tState.list=items;
+var first=0;for(var k=0;k<items.length;k++){if(savedAns[items[k].id]===undefined){first=k;break;}}
+tState.idx=first;renderTopicQ();
 };
-row.querySelector('.reset-topic-btn').onclick=function(e){
-e.stopPropagation();
-items.forEach(function(it){delete savedAns[it.id];});
-saveState();renderTest();
+row.querySelector('.reset-btn').onclick=function(e){
+e.stopPropagation();items.forEach(function(it){delete savedAns[it.id];});saveState();renderTest();
 };
 box.appendChild(row);
 });
-return;
 }
 }
 
-function renderTopicQuestion(){
+function renderTopicQ(){
 stopA();
 var box=document.getElementById('test-container'),items=tState.list,idx=tState.idx,item=items[idx],q=item.data;
 box.innerHTML='';
-var topBar=document.createElement('div');topBar.style.display='flex';topBar.style.justifyContent='space-between';topBar.style.alignItems='center';topBar.style.marginBottom='10px';
-var back=document.createElement('button');back.type='button';back.className='back-btn';back.style.marginBottom='0';back.innerText='⬅ До тем';
-back.onclick=function(){tState.view='topics';renderTest();};
-var cnt=document.createElement('span');cnt.style.fontWeight='bold';cnt.innerText='Питання '+(idx+1)+' з '+items.length;
-topBar.appendChild(back);topBar.appendChild(cnt);box.appendChild(topBar);
+var top=document.createElement('div');top.style.cssText='display:flex;justify-content:space-between;align-items:center;margin-bottom:10px';
+var bk=document.createElement('button');bk.type='button';bk.className='back-btn';bk.style.marginBottom='0';bk.innerText='⬅ До тем';
+bk.onclick=function(){tState.view='topics';renderTest();};
+var cnt=document.createElement('b');cnt.innerText='Питання '+(idx+1)+' з '+items.length;
+top.appendChild(bk);top.appendChild(cnt);box.appendChild(top);
 
 var pills=document.createElement('div');pills.className='q-pills';
 items.forEach(function(it,i){
 var p=document.createElement('button');p.type='button';p.className='q-pill';p.innerText=i+1;
 if(i===idx)p.classList.add('active');
-if(savedAns[it.id]!==undefined)p.classList.add(savedAns[it.id]===it.data.correct?'done-ok':'done-err');
-p.onclick=function(){tState.idx=i;renderTopicQuestion();};
+if(savedAns[it.id]!==undefined)p.classList.add(savedAns[it.id]===it.data.correct?'ok':'err');
+p.onclick=function(){tState.idx=i;renderTopicQ();};
 pills.appendChild(p);
 });
 box.appendChild(pills);
-setTimeout(function(){var act=pills.querySelector('.active');if(act)act.scrollIntoView({inline:'center',block:'nearest'});},10);
 
 var c=document.createElement('div');c.className='card';
 if(q.audio)c.appendChild(makeAudioBtn(q.audio));
 if(q.image){var img=document.createElement('img');img.src=q.image;img.className='card-img';c.appendChild(img);}
 var p=document.createElement('p');p.style.fontWeight='bold';p.innerText=q.question;c.appendChild(p);
-var exp=document.createElement('div');exp.className='explanation';exp.innerHTML='<strong>Пояснення:</strong> '+(q.explanation||'');
-
-var chosen=savedAns[item.id];
+var exp=document.createElement('div');exp.className='explanation';exp.innerHTML='<b>Пояснення:</b> '+(q.explanation||'');
+var ch=savedAns[item.id];
 q.options.forEach(function(opt,oIdx){
-var btn=document.createElement('button');btn.type='button';btn.className='answer-btn';btn.innerText=opt;
-if(chosen!==undefined){
-btn.disabled=true;
-if(oIdx===q.correct)btn.classList.add('correct');
-else if(oIdx===chosen)btn.classList.add('wrong');
-}else{
-btn.onclick=function(){
-savedAns[item.id]=oIdx;saveState();
-if(oIdx!==q.correct)addErr(item.id);
-renderTopicQuestion();
-};
-}
-c.appendChild(btn);
+var b=document.createElement('button');b.type='button';b.className='answer-btn';b.innerText=opt;
+if(ch!==undefined){b.disabled=true;if(oIdx===q.correct)b.classList.add('correct');else if(oIdx===ch)b.classList.add('wrong');}
+else{b.onclick=function(){savedAns[item.id]=oIdx;saveState();if(oIdx!==q.correct)addErr(item.id);renderTopicQ();};}
+c.appendChild(b);
 });
-if(chosen!==undefined)exp.style.display='block';
+if(ch!==undefined)exp.style.display='block';
 c.appendChild(exp);
 
 var nav=document.createElement('div');nav.className='nav-row';
-var prevBtn=document.createElement('button');prevBtn.type='button';prevBtn.className='nav-btn';prevBtn.innerText='⬅ Назад';
-prevBtn.disabled=(idx===0);
-prevBtn.onclick=function(){if(tState.idx>0){tState.idx--;renderTopicQuestion();}};
-var nextBtn=document.createElement('button');nextBtn.type='button';nextBtn.className='nav-btn primary';
-nextBtn.innerText=(idx+1<items.length)?'Вперед ➡':'До списку тем ✔';
-nextBtn.onclick=function(){if(tState.idx+1<items.length){tState.idx++;renderTopicQuestion();}else{tState.view='topics';renderTest();}};
-nav.appendChild(prevBtn);nav.appendChild(nextBtn);
-c.appendChild(nav);box.appendChild(c);
+var bPrev=document.createElement('button');bPrev.type='button';bPrev.className='nav-btn';bPrev.innerText='⬅ Назад';bPrev.disabled=(idx===0);
+bPrev.onclick=function(){if(tState.idx>0){tState.idx--;renderTopicQ();}};
+var bNext=document.createElement('button');bNext.type='button';bNext.className='nav-btn primary';
+bNext.innerText=(idx+1<items.length)?'Вперед ➡':'До списку тем ✔';
+bNext.onclick=function(){if(tState.idx+1<items.length){tState.idx++;renderTopicQ();}else{tState.view='topics';renderTest();}};
+nav.appendChild(bPrev);nav.appendChild(bNext);c.appendChild(nav);box.appendChild(c);
 }
 function startErrors(){
 var all=getAllQ(),errList=all.filter(function(it){return savedErr.indexOf(it.id)!==-1;});
 if(!errList.length){
 var box=document.getElementById('test-container');
-box.innerHTML='<div class="card"><h3>Помилок немає! 🎉</h3><p>Ви виправили всі помилки або ще не допустили жодної.</p><button type="button" class="next-btn" id="err-back">⬅ Назад до режимів</button></div>';
-document.getElementById('err-back').onclick=function(){tState.view='menu';renderTest();};
-return;
+box.innerHTML='<div class="card"><h3>Помилок немає! 🎉</h3><p>Усі помилки виправлено.</p><button type="button" class="next-btn" id="err-bk">⬅ Назад до режимів</button></div>';
+document.getElementById('err-bk').onclick=function(){tState.view='menu';renderTest();};return;
 }
-tState.view='quiz_errors';tState.list=errList;tState.idx=0;tState.examAns={};
-renderErrorQuestion();
+tState.view='err_q';tState.list=errList;tState.idx=0;renderErrQ();
 }
-
-function renderErrorQuestion(){
+function renderErrQ(){
 stopA();
 var box=document.getElementById('test-container'),items=tState.list,idx=tState.idx,item=items[idx],q=item.data;
 box.innerHTML='';
-var back=document.createElement('button');back.type='button';back.className='back-btn';back.innerText='⬅ Назад до режимів';
-back.onclick=function(){tState.view='menu';renderTest();};box.appendChild(back);
-
+var bk=document.createElement('button');bk.type='button';bk.className='back-btn';bk.innerText='⬅ Назад до режимів';
+bk.onclick=function(){tState.view='menu';renderTest();};box.appendChild(bk);
 var c=document.createElement('div');c.className='card';
 var h=document.createElement('h3');h.innerText='Помилка '+(idx+1)+' з '+items.length;c.appendChild(h);
 if(q.audio)c.appendChild(makeAudioBtn(q.audio));
 if(q.image){var img=document.createElement('img');img.src=q.image;img.className='card-img';c.appendChild(img);}
 var p=document.createElement('p');p.style.fontWeight='bold';p.innerText=q.question;c.appendChild(p);
-var exp=document.createElement('div');exp.className='explanation';exp.innerHTML='<strong>Пояснення:</strong> '+(q.explanation||'');
+var exp=document.createElement('div');exp.className='explanation';exp.innerHTML='<b>Пояснення:</b> '+(q.explanation||'');
 var nxt=document.createElement('button');nxt.type='button';nxt.className='next-btn';nxt.style.display='none';
-nxt.innerText=(idx+1<items.length)?'Наступне питання ➡':'Завершити роботу над помилками 🏁';
-nxt.onclick=function(){if(tState.idx+1<items.length){tState.idx++;renderErrorQuestion();}else{tState.view='menu';renderTest();}};
-
+nxt.innerText=(idx+1<items.length)?'Наступне питання ➡':'Завершити 🏁';
+nxt.onclick=function(){if(tState.idx+1<items.length){tState.idx++;renderErrQ();}else{tState.view='menu';renderTest();}};
 q.options.forEach(function(opt,oIdx){
-var btn=document.createElement('button');btn.type='button';btn.className='answer-btn';btn.innerText=opt;
-btn.onclick=function(){
+var b=document.createElement('button');b.type='button';b.className='answer-btn';b.innerText=opt;
+b.onclick=function(){
 var allB=c.querySelectorAll('.answer-btn');for(var k=0;k<allB.length;k++)allB[k].disabled=true;
-if(oIdx===q.correct){btn.classList.add('correct');delErr(item.id);}
-else{btn.classList.add('wrong');allB[q.correct].classList.add('correct');}
+if(oIdx===q.correct){b.classList.add('correct');delErr(item.id);}else{b.classList.add('wrong');allB[q.correct].classList.add('correct');}
 exp.style.display='block';nxt.style.display='block';
-};
-c.appendChild(btn);
+};c.appendChild(b);
 });
 c.appendChild(exp);c.appendChild(nxt);box.appendChild(c);
 }
@@ -280,70 +251,54 @@ function startExam(){
 var all=getAllQ().slice();
 for(var i=all.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=all[i];all[i]=all[j];all[j]=tmp;}
 tState.view='exam';tState.list=all.slice(0,20);tState.idx=0;tState.examErrs=0;tState.examLog=[];tState.secLeft=1200;
-clearExamTimer();
+stopTimer();
 tState.timer=setInterval(function(){
-tState.secLeft--;
-var el=document.getElementById('ex-timer');
+tState.secLeft--;var el=document.getElementById('ex-tm');
 if(el){var m=Math.floor(tState.secLeft/60),s=tState.secLeft%60;el.innerText=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
-if(tState.secLeft<=0){clearExamTimer();finishExam(true);}
+if(tState.secLeft<=0){stopTimer();finishExam(true);}
 },1000);
-renderExamQuestion();
+renderExamQ();
 }
-
-function renderExamQuestion(){
+function renderExamQ(){
 stopA();
 var box=document.getElementById('test-container'),items=tState.list,idx=tState.idx,item=items[idx],q=item.data;
 box.innerHTML='';
+var bk=document.createElement('button');bk.type='button';bk.className='back-btn';bk.innerText='⬅ Вийти з екзамену';
+bk.onclick=function(){stopTimer();tState.view='menu';renderTest();};box.appendChild(bk);
 var m=Math.floor(tState.secLeft/60),s=tState.secLeft%60,tStr=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
 var bar=document.createElement('div');bar.className='exam-bar';
-bar.innerHTML='<span>Питання '+(idx+1)+'/20</span><span>Помилок: '+tState.examErrs+'/2</span><span id="ex-timer">⏱️ '+tStr+'</span>';
+bar.innerHTML='<span>Питання '+(idx+1)+'/20</span><span>Помилок: '+tState.examErrs+'/2</span><span id="ex-tm">⏱️ '+tStr+'</span>';
 box.appendChild(bar);
-
 var c=document.createElement('div');c.className='card';
 if(q.audio)c.appendChild(makeAudioBtn(q.audio));
 if(q.image){var img=document.createElement('img');img.src=q.image;img.className='card-img';c.appendChild(img);}
 var p=document.createElement('p');p.style.fontWeight='bold';p.innerText=q.question;c.appendChild(p);
-var exp=document.createElement('div');exp.className='explanation';exp.innerHTML='<strong>Пояснення:</strong> '+(q.explanation||'');
+var exp=document.createElement('div');exp.className='explanation';exp.innerHTML='<b>Пояснення:</b> '+(q.explanation||'');
 var nxt=document.createElement('button');nxt.type='button';nxt.className='next-btn';nxt.style.display='none';
-
 q.options.forEach(function(opt,oIdx){
-var btn=document.createElement('button');btn.type='button';btn.className='answer-btn';btn.innerText=opt;
-btn.onclick=function(){
+var b=document.createElement('button');b.type='button';b.className='answer-btn';b.innerText=opt;
+b.onclick=function(){
 var allB=c.querySelectorAll('.answer-btn');for(var k=0;k<allB.length;k++)allB[k].disabled=true;
-var ok=(oIdx===q.correct);
-if(ok){btn.classList.add('correct');}
-else{
-btn.classList.add('wrong');allB[q.correct].classList.add('correct');
-tState.examErrs++;addErr(item.id);
-tState.examLog.push({q:q,chosen:oIdx});
-}
+if(oIdx===q.correct)b.classList.add('correct');
+else{b.classList.add('wrong');allB[q.correct].classList.add('correct');tState.examErrs++;addErr(item.id);tState.examLog.push({q:q,chosen:oIdx});}
 exp.style.display='block';nxt.style.display='block';
-if(tState.examErrs>2){nxt.innerText='Завершити екзамен (3 помилки) ❌';nxt.onclick=function(){clearExamTimer();finishExam(false);};}
-else if(idx+1>=items.length){nxt.innerText='Завершити екзамен 🏁';nxt.onclick=function(){clearExamTimer();finishExam(false);};}
-else{nxt.innerText='Наступне питання ➡';nxt.onclick=function(){tState.idx++;renderExamQuestion();};}
-};
-c.appendChild(btn);
+if(tState.examErrs>2){nxt.innerText='Завершити (3 помилки) ❌';nxt.onclick=function(){stopTimer();finishExam(false);};}
+else if(idx+1>=items.length){nxt.innerText='Завершити екзамен 🏁';nxt.onclick=function(){stopTimer();finishExam(false);};}
+else{nxt.innerText='Наступне питання ➡';nxt.onclick=function(){tState.idx++;renderExamQ();};}
+};c.appendChild(b);
 });
 c.appendChild(exp);c.appendChild(nxt);box.appendChild(c);
 }
-
 function finishExam(timeOut){
 stopA();
-var box=document.getElementById('test-container'),passed=(!timeOut&&tState.examErrs<=2);
-var html='<div class="card"><h3>'+(passed?'Екзамен складено! 🎉':'Екзамен не складено ❌')+'</h3>'+
-'<p>'+(timeOut?'Вичерпано час (20 хвилин).':'Допущено помилок: <b>'+tState.examErrs+'</b> (допускається не більше 2).')+'</p>'+
-'<button type="button" class="next-btn" id="ex-menu">⬅ Повернутися до меню тестів</button></div>';
-if(tState.examLog.length){
-html+='<h3 style="margin:16px 0 8px">Розбір помилок:</h3>';
-tState.examLog.forEach(function(lg){
-html+='<div class="card"><p><b>'+lg.q.question+'</b></p><p style="color:#721c24">Ваша відповідь: '+lg.q.options[lg.chosen]+'</p><p style="color:#155724">Правильна відповідь: '+lg.q.options[lg.q.correct]+'</p><p style="font-size:13px;color:#555">'+(lg.q.explanation||'')+'</p></div>';
-});
-}
+var box=document.getElementById('test-container'),ok=(!timeOut&&tState.examErrs<=2);
+var html='<div class="card"><h3>'+(ok?'Екзамен складено! 🎉':'Екзамен не складено ❌')+'</h3><p>'+(timeOut?'Вичерпано час.':'Помилок: <b>'+tState.examErrs+'</b> (допускається до 2).')+'</p><button type="button" class="next-btn" id="ex-mn">⬅ До меню тестів</button></div>';
+tState.examLog.forEach(function(lg){html+='<div class="card"><p><b>'+lg.q.question+'</b></p><p style="color:#721c24">Ваша відповідь: '+lg.q.options[lg.chosen]+'</p><p style="color:#155724">Правильна: '+lg.q.options[lg.q.correct]+'</p><p style="font-size:13px;color:#555">'+(lg.q.explanation||'')+'</p></div>';});
 box.innerHTML=html;
-document.getElementById('ex-menu').onclick=function(){tState.view='menu';renderTest();};
+document.getElementById('ex-mn').onclick=function(){tState.view='menu';renderTest();};
 }
 
-document.getElementById('btn-tab-theory').onclick=function(){stopA();clearExamTimer();this.classList.add('active');document.getElementById('btn-tab-tests').classList.remove('active');document.getElementById('theory').classList.add('active');document.getElementById('tests').classList.remove('active');};
+document.getElementById('btn-tab-theory').onclick=function(){stopA();stopTimer();this.classList.add('active');document.getElementById('btn-tab-tests').classList.remove('active');document.getElementById('theory').classList.add('active');document.getElementById('tests').classList.remove('active');};
 document.getElementById('btn-tab-tests').onclick=function(){stopA();this.classList.add('active');document.getElementById('btn-tab-theory').classList.remove('active');document.getElementById('tests').classList.add('active');document.getElementById('theory').classList.remove('active');tState.view='menu';renderTest();};
 var mi=document.querySelectorAll('.menu-item');
 for(var i=0;i<mi.length;i++){mi[i].onclick=function(){var cat=this.getAttribute('data-category');document.getElementById('theory-menu').style.display='none';if(cat==='signs'){mode='signs';document.getElementById('signs-submenu').style.display='block';}else{mode='main';render(typeof theoryDatabase!=='undefined'?theoryDatabase[cat]:[]);document.getElementById('btn-back-theory').innerText='⬅ Назад до розділів';document.getElementById('theory-content').style.display='block';}};}
@@ -351,51 +306,6 @@ var sc=document.querySelectorAll('.sign-cat-btn');
 for(var k=0;k<sc.length;k++){sc[k].onclick=function(){var g=this.getAttribute('data-group'),all=(typeof theoryDatabase!=='undefined'&&theoryDatabase.signs)?theoryDatabase.signs:[],f=[];for(var s=0;s<all.length;s++){var t=all[s].title||'';if(t.indexOf('Знак '+g+'.')===0||t.indexOf(g+'.')===0)f.push(all[s]);}render(f);document.getElementById('signs-submenu').style.display='none';document.getElementById('btn-back-theory').innerText='⬅ Назад до груп знаків';document.getElementById('theory-content').style.display='block';};}
 document.getElementById('btn-back-from-signs').onclick=function(){document.getElementById('signs-submenu').style.display='none';document.getElementById('theory-menu').style.display='grid';};
 document.getElementById('btn-back-theory').onclick=function(){stopA();document.getElementById('theory-content').style.display='none';if(mode==='signs')document.getElementById('signs-submenu').style.display='block';else document.getElementById('theory-menu').style.display='grid';};
-function renderTopicQuestion(){
-stopA();
-var box=document.getElementById('test-container'),items=tState.list,idx=tState.idx,item=items[idx],q=item.data;
-box.innerHTML='';
-var top=document.createElement('div');
-top.style.cssText='display:flex;justify-content:space-between;align-items:center;margin-bottom:10px';
-var bk=document.createElement('button');bk.type='button';bk.className='back-btn';bk.style.marginBottom='0';bk.innerText='⬅ До тем';
-bk.onclick=function(){tState.view='topics';renderTest();};
-var cnt=document.createElement('b');cnt.innerText='Питання '+(idx+1)+' з '+items.length;
-top.appendChild(bk);top.appendChild(cnt);box.appendChild(top);
-
-var c=document.createElement('div');c.className='card';
-if(q.audio)c.appendChild(makeAudioBtn(q.audio));
-if(q.image){var img=document.createElement('img');img.src=q.image;img.className='card-img';c.appendChild(img);}
-var p=document.createElement('p');p.style.fontWeight='bold';p.innerText=q.question;c.appendChild(p);
-var exp=document.createElement('div');exp.className='explanation';exp.innerHTML='<b>Пояснення:</b> '+(q.explanation||'');
-
-var ch=savedAns[item.id];
-for(var i=0;i<q.options.length;i++){
-(function(oIdx){
-var b=document.createElement('button');b.type='button';b.className='answer-btn';b.innerText=q.options[oIdx];
-if(ch!==undefined){
-b.disabled=true;
-if(oIdx===q.correct)b.classList.add('correct');
-else if(oIdx===ch)b.classList.add('wrong');
-}else{
-b.onclick=function(){savedAns[item.id]=oIdx;saveState();if(oIdx!==q.correct)addErr(item.id);renderTopicQuestion();};
-}
-c.appendChild(b);
-})(i);
-}
-if(ch!==undefined)exp.style.display='block';
-c.appendChild(exp);
-
-var nav=document.createElement('div');nav.className='nav-row';
-var bPrev=document.createElement('button');bPrev.type='button';bPrev.className='nav-btn';bPrev.innerText='⬅ Назад';
-bPrev.disabled=(idx===0);
-bPrev.onclick=function(){if(tState.idx>0){tState.idx--;renderTopicQuestion();}};
-var bNext=document.createElement('button');bNext.type='button';bNext.className='nav-btn primary';
-bNext.innerText=(idx+1<items.length)?'Вперед ➡':'Завершити тему ✔';
-bNext.onclick=function(){if(tState.idx+1<items.length){tState.idx++;renderTopicQuestion();}else{tState.view='topics';renderTest();}};
-nav.appendChild(bPrev);nav.appendChild(bNext);
-c.appendChild(nav);box.appendChild(c);
-}
-
 </script>
 </body>
 </html>
