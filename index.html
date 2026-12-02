@@ -83,3 +83,274 @@ body{font-family:sans-serif;background:#f4f4f9;color:#222;margin:0;padding:16px}
 <div id="tests" class="section"><div id="test-container"></div></div>
 <audio id="global-audio" preload="none"></audio>
 <script src="data.js"></script>
+<script>
+var tg=window.Telegram?window.Telegram.WebApp:null;if(tg){tg.ready();tg.expand();}
+var ap=document.getElementById('global-audio'),cpb=null,mode='main';
+function stopA(){ap.pause();ap.currentTime=0;if(cpb){cpb.innerText='🔊 Прослухати';cpb.classList.remove('playing');cpb=null;}}
+ap.addEventListener('ended',stopA);
+function makeAudioBtn(src){
+var b=document.createElement('button');b.type='button';b.className='speak-btn';b.innerText='🔊 Прослухати';
+b.onclick=function(){if(cpb===this&&!ap.paused){stopA();}else{stopA();ap.src=src;var self=this;ap.play().then(function(){self.innerText='⏸ Пауза';self.classList.add('playing');cpb=self;});}};
+return b;
+}
+function render(items){
+var l=document.getElementById('theory-cards-list');l.innerHTML='';
+if(!items||!items.length){l.innerHTML='<div class="card"><p>У цьому розділі поки що немає матеріалів.</p></div>';return;}
+for(var j=0;j<items.length;j++){
+var d=items[j],c=document.createElement('div');c.className='card';
+var h=document.createElement('h3');h.innerText=d.title;c.appendChild(h);
+if(d.audio)c.appendChild(makeAudioBtn(d.audio));
+if(d.image){var img=document.createElement('img');img.src=d.image;img.className='card-img';c.appendChild(img);}
+var p=document.createElement('p');p.innerText=d.text;c.appendChild(p);l.appendChild(c);
+}}
+
+var TOPIC_NAMES={
+"1":"Розділ 1. Загальні положення",
+"2":"Розділ 2. Обов'язки і права водіїв",
+"3":"Розділ 3. Рух із спеціальними сигналами",
+"4":"Розділ 4. Обов'язки і права пішоходів",
+"5":"Розділ 5. Обов'язки і права пасажирів",
+"6":"Розділ 6. Вимоги до велосипедистів",
+"7":"Розділ 7. Вимоги до гужового транспорту",
+"8.1":"Розділ 8.1. Регульовані перехрестя",
+"8.2":"Розділ 8.2. Нерегульовані перехрестя",
+"9":"Розділ 9. Попереджувальні сигнали",
+"10":"Розділ 10. Початок руху та зміна напрямку"
+};
+var savedAns=JSON.parse(localStorage.getItem('pdr_ans')||'{}');
+var savedErr=JSON.parse(localStorage.getItem('pdr_err')||'[]');
+function saveState(){localStorage.setItem('pdr_ans',JSON.stringify(savedAns));localStorage.setItem('pdr_err',JSON.stringify(savedErr));}
+function addErr(id){if(savedErr.indexOf(id)===-1){savedErr.push(id);saveState();}}
+function delErr(id){var idx=savedErr.indexOf(id);if(idx!==-1){savedErr.splice(idx,1);saveState();}}
+
+function getAllQ(){
+var raw=(typeof theoryDatabase!=='undefined'&&theoryDatabase.tests)?theoryDatabase.tests:[];
+return raw.map(function(q,i){
+var m=(q.question||'').match(/^(\d+\.\d+|\d+)\./);
+var sec=m?m[1]:"Інше";
+return {id:m?q.question.split(' ')[0]:('q'+i),sec:sec,data:q};
+});
+}
+
+var tState={view:'menu',sec:null,list:[],idx:0,examAns:{},examErrs:0,examLog:[],timer:null,secLeft:1200};
+function clearExamTimer(){if(tState.timer){clearInterval(tState.timer);tState.timer=null;}}
+function renderTest(){
+stopA();clearExamTimer();
+var box=document.getElementById('test-container'),all=getAllQ();
+box.innerHTML='';
+if(!all.length){box.innerHTML='<div class="card"><p>Тестів поки немає.</p></div>';return;}
+
+if(tState.view==='menu'){
+box.innerHTML=
+'<button type="button" class="mode-card" id="m-topics"><span class="mode-icon">📚</span><div class="mode-info"><h3>Тренування за темами</h3><p>Розділи ПДР (усього '+all.length+' питань) з поверненням назад</p></div></button>'+
+'<button type="button" class="mode-card" id="m-exam"><span class="mode-icon">⏱️</span><div class="mode-info"><h3>Екзамен (як у СЦ МВС)</h3><p>20 випадкових питань • 20 хвилин • макс. 2 помилки</p></div></button>'+
+'<button type="button" class="mode-card" id="m-errors"><span class="mode-icon">❌</span><div class="mode-info"><h3>Робота над помилками ('+savedErr.length+')</h3><p>Питання, у яких були допущені помилки</p></div></button>';
+document.getElementById('m-topics').onclick=function(){tState.view='topics';renderTest();};
+document.getElementById('m-exam').onclick=startExam;
+document.getElementById('m-errors').onclick=startErrors;
+return;
+}
+
+if(tState.view==='topics'){
+var back=document.createElement('button');back.type='button';back.className='back-btn';back.innerText='⬅ Назад до режимів';
+back.onclick=function(){tState.view='menu';renderTest();};box.appendChild(back);
+var groups={},order=[];
+all.forEach(function(item){if(!groups[item.sec]){groups[item.sec]=[];order.push(item.sec);}groups[item.sec].push(item);});
+order.forEach(function(sec){
+var items=groups[sec],done=0;
+items.forEach(function(it){if(savedAns[it.id]!==undefined)done++;});
+var pct=Math.round((done/items.length)*100);
+var row=document.createElement('div');row.className='topic-row';
+row.innerHTML='<div class="topic-main"><div class="topic-title">'+(TOPIC_NAMES[sec]||('Розділ '+sec))+'</div><div class="prog-bar"><div class="prog-fill" style="width:'+pct+'%"></div></div><div class="topic-stat">Пройдено: '+done+' з '+items.length+' ('+pct+'%)</div></div><button type="button" class="reset-topic-btn" title="Скинути прогрес">🔄</button>';
+row.querySelector('.topic-main').onclick=function(){
+tState.view='quiz_topic';tState.sec=sec;tState.list=items;
+var firstUn=0;for(var k=0;k<items.length;k++){if(savedAns[items[k].id]===undefined){firstUn=k;break;}}
+tState.idx=firstUn;renderTopicQuestion();
+};
+row.querySelector('.reset-topic-btn').onclick=function(e){
+e.stopPropagation();
+items.forEach(function(it){delete savedAns[it.id];});
+saveState();renderTest();
+};
+box.appendChild(row);
+});
+return;
+}
+}
+
+function renderTopicQuestion(){
+stopA();
+var box=document.getElementById('test-container'),items=tState.list,idx=tState.idx,item=items[idx],q=item.data;
+box.innerHTML='';
+var topBar=document.createElement('div');topBar.style.display='flex';topBar.style.justifyContent='space-between';topBar.style.alignItems='center';topBar.style.marginBottom='10px';
+var back=document.createElement('button');back.type='button';back.className='back-btn';back.style.marginBottom='0';back.innerText='⬅ До тем';
+back.onclick=function(){tState.view='topics';renderTest();};
+var cnt=document.createElement('span');cnt.style.fontWeight='bold';cnt.innerText='Питання '+(idx+1)+' з '+items.length;
+topBar.appendChild(back);topBar.appendChild(cnt);box.appendChild(topBar);
+
+var pills=document.createElement('div');pills.className='q-pills';
+items.forEach(function(it,i){
+var p=document.createElement('button');p.type='button';p.className='q-pill';p.innerText=i+1;
+if(i===idx)p.classList.add('active');
+if(savedAns[it.id]!==undefined)p.classList.add(savedAns[it.id]===it.data.correct?'done-ok':'done-err');
+p.onclick=function(){tState.idx=i;renderTopicQuestion();};
+pills.appendChild(p);
+});
+box.appendChild(pills);
+setTimeout(function(){var act=pills.querySelector('.active');if(act)act.scrollIntoView({inline:'center',block:'nearest'});},10);
+
+var c=document.createElement('div');c.className='card';
+if(q.audio)c.appendChild(makeAudioBtn(q.audio));
+if(q.image){var img=document.createElement('img');img.src=q.image;img.className='card-img';c.appendChild(img);}
+var p=document.createElement('p');p.style.fontWeight='bold';p.innerText=q.question;c.appendChild(p);
+var exp=document.createElement('div');exp.className='explanation';exp.innerHTML='<strong>Пояснення:</strong> '+(q.explanation||'');
+
+var chosen=savedAns[item.id];
+q.options.forEach(function(opt,oIdx){
+var btn=document.createElement('button');btn.type='button';btn.className='answer-btn';btn.innerText=opt;
+if(chosen!==undefined){
+btn.disabled=true;
+if(oIdx===q.correct)btn.classList.add('correct');
+else if(oIdx===chosen)btn.classList.add('wrong');
+}else{
+btn.onclick=function(){
+savedAns[item.id]=oIdx;saveState();
+if(oIdx!==q.correct)addErr(item.id);
+renderTopicQuestion();
+};
+}
+c.appendChild(btn);
+});
+if(chosen!==undefined)exp.style.display='block';
+c.appendChild(exp);
+
+var nav=document.createElement('div');nav.className='nav-row';
+var prevBtn=document.createElement('button');prevBtn.type='button';prevBtn.className='nav-btn';prevBtn.innerText='⬅ Назад';
+prevBtn.disabled=(idx===0);
+prevBtn.onclick=function(){if(tState.idx>0){tState.idx--;renderTopicQuestion();}};
+var nextBtn=document.createElement('button');nextBtn.type='button';nextBtn.className='nav-btn primary';
+nextBtn.innerText=(idx+1<items.length)?'Вперед ➡':'До списку тем ✔';
+nextBtn.onclick=function(){if(tState.idx+1<items.length){tState.idx++;renderTopicQuestion();}else{tState.view='topics';renderTest();}};
+nav.appendChild(prevBtn);nav.appendChild(nextBtn);
+c.appendChild(nav);box.appendChild(c);
+}
+function startErrors(){
+var all=getAllQ(),errList=all.filter(function(it){return savedErr.indexOf(it.id)!==-1;});
+if(!errList.length){
+var box=document.getElementById('test-container');
+box.innerHTML='<div class="card"><h3>Помилок немає! 🎉</h3><p>Ви виправили всі помилки або ще не допустили жодної.</p><button type="button" class="next-btn" id="err-back">⬅ Назад до режимів</button></div>';
+document.getElementById('err-back').onclick=function(){tState.view='menu';renderTest();};
+return;
+}
+tState.view='quiz_errors';tState.list=errList;tState.idx=0;tState.examAns={};
+renderErrorQuestion();
+}
+
+function renderErrorQuestion(){
+stopA();
+var box=document.getElementById('test-container'),items=tState.list,idx=tState.idx,item=items[idx],q=item.data;
+box.innerHTML='';
+var back=document.createElement('button');back.type='button';back.className='back-btn';back.innerText='⬅ Назад до режимів';
+back.onclick=function(){tState.view='menu';renderTest();};box.appendChild(back);
+
+var c=document.createElement('div');c.className='card';
+var h=document.createElement('h3');h.innerText='Помилка '+(idx+1)+' з '+items.length;c.appendChild(h);
+if(q.audio)c.appendChild(makeAudioBtn(q.audio));
+if(q.image){var img=document.createElement('img');img.src=q.image;img.className='card-img';c.appendChild(img);}
+var p=document.createElement('p');p.style.fontWeight='bold';p.innerText=q.question;c.appendChild(p);
+var exp=document.createElement('div');exp.className='explanation';exp.innerHTML='<strong>Пояснення:</strong> '+(q.explanation||'');
+var nxt=document.createElement('button');nxt.type='button';nxt.className='next-btn';nxt.style.display='none';
+nxt.innerText=(idx+1<items.length)?'Наступне питання ➡':'Завершити роботу над помилками 🏁';
+nxt.onclick=function(){if(tState.idx+1<items.length){tState.idx++;renderErrorQuestion();}else{tState.view='menu';renderTest();}};
+
+q.options.forEach(function(opt,oIdx){
+var btn=document.createElement('button');btn.type='button';btn.className='answer-btn';btn.innerText=opt;
+btn.onclick=function(){
+var allB=c.querySelectorAll('.answer-btn');for(var k=0;k<allB.length;k++)allB[k].disabled=true;
+if(oIdx===q.correct){btn.classList.add('correct');delErr(item.id);}
+else{btn.classList.add('wrong');allB[q.correct].classList.add('correct');}
+exp.style.display='block';nxt.style.display='block';
+};
+c.appendChild(btn);
+});
+c.appendChild(exp);c.appendChild(nxt);box.appendChild(c);
+}
+
+function startExam(){
+var all=getAllQ().slice();
+for(var i=all.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=all[i];all[i]=all[j];all[j]=tmp;}
+tState.view='exam';tState.list=all.slice(0,20);tState.idx=0;tState.examErrs=0;tState.examLog=[];tState.secLeft=1200;
+clearExamTimer();
+tState.timer=setInterval(function(){
+tState.secLeft--;
+var el=document.getElementById('ex-timer');
+if(el){var m=Math.floor(tState.secLeft/60),s=tState.secLeft%60;el.innerText=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
+if(tState.secLeft<=0){clearExamTimer();finishExam(true);}
+},1000);
+renderExamQuestion();
+}
+
+function renderExamQuestion(){
+stopA();
+var box=document.getElementById('test-container'),items=tState.list,idx=tState.idx,item=items[idx],q=item.data;
+box.innerHTML='';
+var m=Math.floor(tState.secLeft/60),s=tState.secLeft%60,tStr=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+var bar=document.createElement('div');bar.className='exam-bar';
+bar.innerHTML='<span>Питання '+(idx+1)+'/20</span><span>Помилок: '+tState.examErrs+'/2</span><span id="ex-timer">⏱️ '+tStr+'</span>';
+box.appendChild(bar);
+
+var c=document.createElement('div');c.className='card';
+if(q.audio)c.appendChild(makeAudioBtn(q.audio));
+if(q.image){var img=document.createElement('img');img.src=q.image;img.className='card-img';c.appendChild(img);}
+var p=document.createElement('p');p.style.fontWeight='bold';p.innerText=q.question;c.appendChild(p);
+var exp=document.createElement('div');exp.className='explanation';exp.innerHTML='<strong>Пояснення:</strong> '+(q.explanation||'');
+var nxt=document.createElement('button');nxt.type='button';nxt.className='next-btn';nxt.style.display='none';
+
+q.options.forEach(function(opt,oIdx){
+var btn=document.createElement('button');btn.type='button';btn.className='answer-btn';btn.innerText=opt;
+btn.onclick=function(){
+var allB=c.querySelectorAll('.answer-btn');for(var k=0;k<allB.length;k++)allB[k].disabled=true;
+var ok=(oIdx===q.correct);
+if(ok){btn.classList.add('correct');}
+else{
+btn.classList.add('wrong');allB[q.correct].classList.add('correct');
+tState.examErrs++;addErr(item.id);
+tState.examLog.push({q:q,chosen:oIdx});
+}
+exp.style.display='block';nxt.style.display='block';
+if(tState.examErrs>2){nxt.innerText='Завершити екзамен (3 помилки) ❌';nxt.onclick=function(){clearExamTimer();finishExam(false);};}
+else if(idx+1>=items.length){nxt.innerText='Завершити екзамен 🏁';nxt.onclick=function(){clearExamTimer();finishExam(false);};}
+else{nxt.innerText='Наступне питання ➡';nxt.onclick=function(){tState.idx++;renderExamQuestion();};}
+};
+c.appendChild(btn);
+});
+c.appendChild(exp);c.appendChild(nxt);box.appendChild(c);
+}
+
+function finishExam(timeOut){
+stopA();
+var box=document.getElementById('test-container'),passed=(!timeOut&&tState.examErrs<=2);
+var html='<div class="card"><h3>'+(passed?'Екзамен складено! 🎉':'Екзамен не складено ❌')+'</h3>'+
+'<p>'+(timeOut?'Вичерпано час (20 хвилин).':'Допущено помилок: <b>'+tState.examErrs+'</b> (допускається не більше 2).')+'</p>'+
+'<button type="button" class="next-btn" id="ex-menu">⬅ Повернутися до меню тестів</button></div>';
+if(tState.examLog.length){
+html+='<h3 style="margin:16px 0 8px">Розбір помилок:</h3>';
+tState.examLog.forEach(function(lg){
+html+='<div class="card"><p><b>'+lg.q.question+'</b></p><p style="color:#721c24">Ваша відповідь: '+lg.q.options[lg.chosen]+'</p><p style="color:#155724">Правильна відповідь: '+lg.q.options[lg.q.correct]+'</p><p style="font-size:13px;color:#555">'+(lg.q.explanation||'')+'</p></div>';
+});
+}
+box.innerHTML=html;
+document.getElementById('ex-menu').onclick=function(){tState.view='menu';renderTest();};
+}
+
+document.getElementById('btn-tab-theory').onclick=function(){stopA();clearExamTimer();this.classList.add('active');document.getElementById('btn-tab-tests').classList.remove('active');document.getElementById('theory').classList.add('active');document.getElementById('tests').classList.remove('active');};
+document.getElementById('btn-tab-tests').onclick=function(){stopA();this.classList.add('active');document.getElementById('btn-tab-theory').classList.remove('active');document.getElementById('tests').classList.add('active');document.getElementById('theory').classList.remove('active');tState.view='menu';renderTest();};
+var mi=document.querySelectorAll('.menu-item');
+for(var i=0;i<mi.length;i++){mi[i].onclick=function(){var cat=this.getAttribute('data-category');document.getElementById('theory-menu').style.display='none';if(cat==='signs'){mode='signs';document.getElementById('signs-submenu').style.display='block';}else{mode='main';render(typeof theoryDatabase!=='undefined'?theoryDatabase[cat]:[]);document.getElementById('btn-back-theory').innerText='⬅ Назад до розділів';document.getElementById('theory-content').style.display='block';}};}
+var sc=document.querySelectorAll('.sign-cat-btn');
+for(var k=0;k<sc.length;k++){sc[k].onclick=function(){var g=this.getAttribute('data-group'),all=(typeof theoryDatabase!=='undefined'&&theoryDatabase.signs)?theoryDatabase.signs:[],f=[];for(var s=0;s<all.length;s++){var t=all[s].title||'';if(t.indexOf('Знак '+g+'.')===0||t.indexOf(g+'.')===0)f.push(all[s]);}render(f);document.getElementById('signs-submenu').style.display='none';document.getElementById('btn-back-theory').innerText='⬅ Назад до груп знаків';document.getElementById('theory-content').style.display='block';};}
+document.getElementById('btn-back-from-signs').onclick=function(){document.getElementById('signs-submenu').style.display='none';document.getElementById('theory-menu').style.display='grid';};
+document.getElementById('btn-back-theory').onclick=function(){stopA();document.getElementById('theory-content').style.display='none';if(mode==='signs')document.getElementById('signs-submenu').style.display='block';else document.getElementById('theory-menu').style.display='grid';};
+</script>
+</body>
+</html>
