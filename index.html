@@ -203,8 +203,40 @@ return;
 if(tState.view==='topics'){
 var bk=document.createElement('button');bk.type='button';bk.className='back-btn';bk.innerText='⬅ Назад до режимів';
 bk.onclick=function(){tState.view='menu';renderTest();};box.appendChild(bk);
+
+if(!tState.cat)tState.cat='all';
+var cats=[
+{k:'all',l:'Усі (59)'},
+{k:'A',l:'Кат. А'},
+{k:'B',l:'Кат. В'},
+{k:'C',l:'Кат. С'},
+{k:'D',l:'Кат. D'},
+{k:'E',l:'Кат. Е'}
+];
+var fRow=document.createElement('div');fRow.className='q-pills';fRow.style.marginBottom='12px';
+cats.forEach(function(c){
+var fb=document.createElement('button');fb.type='button';fb.className='q-pill';
+fb.style.cssText='width:auto;padding:6px 12px;font-size:13px';
+if(tState.cat===c.k)fb.classList.add('active');
+fb.innerText=c.l;
+fb.onclick=function(){tState.cat=c.k;renderTest();};
+fRow.appendChild(fb);
+});
+box.appendChild(fRow);
+
 var groups={},order=[];
-all.forEach(function(it){if(!groups[it.sec]){groups[it.sec]=[];order.push(it.sec);}groups[it.sec].push(it);});
+all.forEach(function(it){
+var n=parseInt(it.sec,10),ok=true;
+if(tState.cat==='A')ok=(n>=1&&n<=43);
+else if(tState.cat==='B')ok=(n>=1&&n<=39)||(n>=44&&n<=47);
+else if(tState.cat==='C')ok=(n>=1&&n<=39)||(n>=48&&n<=51);
+else if(tState.cat==='D')ok=(n>=1&&n<=39)||(n>=52&&n<=55);
+else if(tState.cat==='E')ok=(n>=1&&n<=39)||(n>=56&&n<=59);
+if(!ok)return;
+if(!groups[it.sec]){groups[it.sec]=[];order.push(it.sec);}
+groups[it.sec].push(it);
+});
+
 order.forEach(function(sec){
 var items=groups[sec],done=0;
 items.forEach(function(it){if(savedAns[it.id]!==undefined)done++;});
