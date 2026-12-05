@@ -192,7 +192,7 @@ if(!all.length){box.innerHTML='<div class="card"><p>Тестів поки нем
 if(tState.view==='menu'){
 box.innerHTML=
 '<button type="button" class="mode-card" id="m-topics"><span style="font-size:30px">📚</span><div class="mode-info"><h3>Тренування за темами</h3><p>Розділи ПДР ('+all.length+' питань) з поверненням назад</p></div></button>'+
-'<button type="button" class="mode-card" id="m-exam"><span style="font-size:30px">⏱️</span><div class="mode-info"><h3>Екзамен (як у СЦ МВС)</h3><p>20 випадкових питань • 20 хв • макс. 2 помилки</p></div></button>'+
+'<button type="button" class="mode-card" id="m-exam"><span style="font-size:30px">⏱️</span><div class="mode-info"><h3>Екзамен — Категорія В (як у СЦ МВС)</h3><p>20 питань (10+4+4+2) • 20 хв • макс. 2 помилки</p></div></button>'+
 '<button type="button" class="mode-card" id="m-errors"><span style="font-size:30px">❌</span><div class="mode-info"><h3>Робота над помилками ('+savedErr.length+')</h3><p>Питання, у яких були помилки</p></div></button>';
 document.getElementById('m-topics').onclick=function(){tState.view='topics';renderTest();};
 document.getElementById('m-exam').onclick=startExam;
