@@ -178,11 +178,9 @@ else if(/^16\.1\./.test(t))sec="16.1";
 else if(/^16\.2\./.test(t))sec="16.2";
 else{var m=t.match(/^(\d+)\.\d+/);if(m)sec=m[1];}
 return {id:'q_'+sec+'_'+i,sec:sec,data:q};
-}).filter(function(item){
-var n=parseInt(item.sec,10);
-return (n>=1 && n<=39) || (n>=44 && n<=47);
 });
 }
+
 var tState={view:'menu',list:[],idx:0,examErrs:0,examLog:[],timer:null,secLeft:1200};
 function stopTimer(){if(tState.timer){clearInterval(tState.timer);tState.timer=null;}}
 function renderTest(){
