@@ -1861,7 +1861,7 @@ Object.assign(theoryDatabase, {
   text: "Ділянка дороги, на якій можлива поява лижників.",
   image: "img/signs/7.22.png",
   audio: ""
-},
+}
 ],
 
     // === 3. ДОРОЖНЯ РОЗМІТКА ===
