@@ -1,4 +1,6 @@
-var theoryDatabase = {
+theoryDatabase = theoryDatabase || {};
+Object.assign(theoryDatabase, {
+
     // === 1. ПРАВИЛА ДОРОЖНЬОГО РУХУ ===
     rules: [
         {
@@ -135,8 +137,7 @@ var theoryDatabase = {
             audio: "rule6.mp3"
         }
     ],
-
-}
+});
 
 
 
