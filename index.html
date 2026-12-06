@@ -328,7 +328,7 @@ bk.onclick=function(){tState.view='menu';renderTest();};box.appendChild(bk);
 var c=document.createElement('div');c.className='card';
 var h=document.createElement('h3');h.innerText='Помилка '+(idx+1)+' з '+items.length;c.appendChild(h);
 if(q.audio)c.appendChild(makeAudioBtn(q.audio));
-if(q.image){var img=document.createElement('img');img.src=q.image;img.className='card-img';c.appendChild(img);}
+if(q.image)c.appendChild(makeImg(q.image));
 var p=document.createElement('p');p.style.fontWeight='bold';p.innerText=q.question;c.appendChild(p);
 var exp=document.createElement('div');exp.className='explanation';exp.innerHTML='<b>Пояснення:</b> '+(q.explanation||'');
 var nxt=document.createElement('button');nxt.type='button';nxt.className='next-btn';nxt.style.display='none';
