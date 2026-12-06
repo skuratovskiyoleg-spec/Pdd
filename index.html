@@ -289,7 +289,7 @@ box.appendChild(pills);
 
 var c=document.createElement('div');c.className='card';
 if(q.audio)c.appendChild(makeAudioBtn(q.audio));
-if(q.image){var img=document.createElement('img');img.src=q.image;img.className='card-img';c.appendChild(img);}
+if(q.image)c.appendChild(makeImg(q.image));
 var p=document.createElement('p');p.style.fontWeight='bold';p.innerText=q.question;c.appendChild(p);
 var exp=document.createElement('div');exp.className='explanation';exp.innerHTML='<b>Пояснення:</b> '+(q.explanation||'');
 var ch=savedAns[item.id];
