@@ -89,15 +89,16 @@ b.onclick=function(){if(cpb===this&&!ap.paused){stopA();}else{stopA();ap.src=src
 return b;
 }
 function render(items){
-var l=document.getElementById('theory-cards-list');l.innerHTML='';
-if(!items||!items.length){l.innerHTML='<div class="card"><p>У цьому розділі поки що немає матеріалів.</p></div>';return;}
-for(var j=0;j<items.length;j++){
-var d=items[j],c=document.createElement('div');c.className='card';
-var h=document.createElement('h3');h.innerText=d.title;c.appendChild(h);
-if(d.audio)c.appendChild(makeAudioBtn(d.audio));
-if(d.image){var img=document.createElement('img');img.src=d.image;img.className='card-img';c.appendChild(img);}
-var p=document.createElement('p');p.innerText=d.text;c.appendChild(p);l.appendChild(c);
-}}
+  var l=document.getElementById('theory-cards-list');l.innerHTML='';
+  if(!items||!items.length){l.innerHTML='<div class="card"><p>У цьому розділі поки що немає матеріалів.</p></div>';return;}
+  for(var j=0;j<items.length;j++){
+    var d=items[j],c=document.createElement('div');c.className='card';
+    var h=document.createElement('h3');h.innerText=d.title;c.appendChild(h);
+    if(d.audio)c.appendChild(makeAudioBtn(d.audio));
+    if(d.image)c.appendChild(makeImg(d.image));
+    var p=document.createElement('p');p.innerText=d.text;c.appendChild(p);l.appendChild(c);
+  }
+}
 
 var TOPICS = {
   "1": "1. Загальні положення",
