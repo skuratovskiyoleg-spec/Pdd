@@ -172,7 +172,12 @@ function delErr(id){var x=savedErr.indexOf(id);if(x!==-1){savedErr.splice(x,1);s
 
 function getAllQ(){
 var raw=((typeof theoryDatabase!=='undefined'&&theoryDatabase.tests)?theoryDatabase.tests:[]).concat(typeof questionsPart2!=='undefined'?questionsPart2:[]);
-return raw.map(function(q,i){
+var seen={},clean=[];
+for(var j=0;j<raw.length;j++){
+  var txt=(raw[j].question||'').trim();
+  if(!seen[txt]){seen[txt]=true;clean.push(raw[j]);}
+}
+return clean.map(function(q,i){
 var t=q.question||'',sec="1";
 if(/^8\.1\./.test(t))sec="8.1";
 else if(/^8\.2\./.test(t))sec="8.2";
