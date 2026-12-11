@@ -195,6 +195,11 @@ var w=document.createElement('div');
 var img=document.createElement('img');
 img.src=src;img.className='card-img';
 img.onerror=function(){
+if(!this.dataset.tried&&src.indexOf('/')===-1){
+  this.dataset.tried='1';
+  this.src='img/tests/'+src;
+  return;
+}
 this.style.display='none';
 w.innerHTML='<div style="padding:10px;margin:8px 0;background:#fff3cd;border:1px dashed #ffc107;border-radius:8px;color:#856404;font-size:13px;text-align:center">🖼️ Немає фото: <b>'+src+'</b></div>';
 };
