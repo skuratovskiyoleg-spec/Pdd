@@ -526,6 +526,13 @@ var AD_BANNERS = [
       img.style.cursor = 'default';
     }
     box.appendChild(img);
+      if(!s.isAd){
+      var wm = document.createElement('span');
+      wm.className = 'sol-wm';
+      wm.innerText = 'SOL';
+      box.appendChild(wm);
+    }
+
     if(s.isAd){
       var tag = document.createElement('span');
       tag.className = 'promo-tag';
