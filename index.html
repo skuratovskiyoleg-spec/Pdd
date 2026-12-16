@@ -88,7 +88,14 @@ function stopA(){ap.pause();ap.currentTime=0;if(cpb){cpb.innerText='🔊 Про�
 ap.addEventListener('ended',stopA);
 function makeAudioBtn(src){
 var b=document.createElement('button');b.type='button';b.className='speak-btn';b.innerText='🔊 Прослухати';
-b.onclick=function(){if(cpb===this&&!ap.paused){stopA();}else{stopA();ap.src=src;var self=this;ap.play().then(function(){self.innerText='⏸ Пауза';self.classList.add('playing');cpb=self;});}};
+b.onclick=function(){
+  if(cpb===this&&!ap.paused){stopA();return;}
+  stopA();var self=this;
+  var pSrc=(src.indexOf('/')===-1)?('audio/'+src):src;
+  ap.onerror=function(){if(ap.src.indexOf('audio/')!==-1&&src.indexOf('/')===-1){ap.onerror=null;ap.src=src;ap.play().then(function(){self.innerText='⏸ Пауза';self.classList.add('playing');cpb=self;});}};
+  ap.src=pSrc;
+  ap.play().then(function(){self.innerText='⏸ Пауза';self.classList.add('playing');cpb=self;});
+};
 return b;
 }
 function render(items){
