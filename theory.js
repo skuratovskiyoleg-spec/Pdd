@@ -1,4 +1,4 @@
-theoryDatabase = theoryDatabase || {};
+var theoryDatabase = theoryDatabase || {};
 Object.assign(theoryDatabase, {
 
     // === 1. ПРАВИЛА ДОРОЖНЬОГО РУХУ ===
