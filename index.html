@@ -481,8 +481,57 @@ var mi=document.querySelectorAll('.menu-item');
 for(var i=0;i<mi.length;i++){mi[i].onclick=function(){var cat=this.getAttribute('data-category');document.getElementById('theory-menu').style.display='none';if(cat==='signs'){mode='signs';document.getElementById('signs-submenu').style.display='block';}else{mode='main';render(typeof theoryDatabase!=='undefined'?theoryDatabase[cat]:[]);document.getElementById('btn-back-theory').innerText='⬅ Назад до розділів';document.getElementById('theory-content').style.display='block';}};}
 var sc=document.querySelectorAll('.sign-cat-btn');
 for(var k=0;k<sc.length;k++){sc[k].onclick=function(){var g=this.getAttribute('data-group'),all=(typeof theoryDatabase!=='undefined'&&theoryDatabase.signs)?theoryDatabase.signs:[],f=[];for(var s=0;s<all.length;s++){var t=all[s].title||'';if(t.indexOf('Знак '+g+'.')===0||t.indexOf('Табличка '+g+'.')===0||t.indexOf(g+'.')===0)f.push(all[s]);}render(f);document.getElementById('signs-submenu').style.display='none';document.getElementById('btn-back-theory').innerText='⬅ Назад до груп знаків';document.getElementById('theory-content').style.display='block';};}
-document.getElementById('btn-back-from-signs').onclick=function(){document.getElementById('signs-submenu').style.display='none';document.getElementById('theory-menu').style.display='grid';};
-document.getElementById('btn-back-theory').onclick=function(){stopA();document.getElementById('theory-content').style.display='none';if(mode==='signs')document.getElementById('signs-submenu').style.display='block';else document.getElementById('theory-menu').style.display='grid';};
+var MAIN_PHOTO = "img/main_banner.jpg"; // Твоя постоянная картинка (загрузи её в папку img)
+var AD_BANNERS = [
+  // Когда появится реклама, раскомментируй или добавь строки по образцу:
+  // { img: "img/ad1.jpg", url: "https://example.com" },
+];
+
+(function initPromo(){
+  var box = document.getElementById('main-promo');
+  if(!box) return;
+  var slides = [];
+  if(MAIN_PHOTO) slides.push({ img: MAIN_PHOTO, url: "", isAd: false });
+  for(var i=0; i<AD_BANNERS.length; i++){
+    if(AD_BANNERS[i].img) slides.push({ img: AD_BANNERS[i].img, url: AD_BANNERS[i].url || "", isAd: true });
+  }
+  if(!slides.length) return;
+  var idx = 0;
+  function showSlide(n){
+    var s = slides[n];
+    box.innerHTML = '';
+    var img = document.createElement('img');
+    img.src = s.img;
+    img.onerror = function(){ box.style.display = 'none'; };
+    img.onload = function(){ box.style.display = 'block'; };
+    if(s.url){
+      img.onclick = function(){
+        if(tg && tg.openLink) tg.openLink(s.url);
+        else window.open(s.url, '_blank');
+      };
+    } else {
+      img.style.cursor = 'default';
+    }
+    box.appendChild(img);
+    if(s.isAd){
+      var tag = document.createElement('span');
+      tag.className = 'promo-tag';
+      tag.innerText = 'Реклама';
+      box.appendChild(tag);
+    }
+  }
+  showSlide(0);
+  if(slides.length > 1){
+    setInterval(function(){
+      idx = (idx + 1) % slides.length;
+      showSlide(idx);
+    }, 5000); // Чередование каждые 5 секунд
+  }
+})();
+
+document.getElementById('btn-back-from-signs').onclick=function(){document.getElementById('signs-submenu').style.display='none';document.getElementById('theory-menu').style.display='grid';document.getElementById('main-promo').style.display='block';};
+document.getElementById('btn-back-theory').onclick=function(){stopA();document.getElementById('theory-content').style.display='none';if(mode==='signs')document.getElementById('signs-submenu').style.display='block';else{document.getElementById('theory-menu').style.display='grid';document.getElementById('main-promo').style.display='block';}};
+</script>
 </script>
 </body>
 </html>
