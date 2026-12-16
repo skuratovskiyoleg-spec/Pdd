@@ -176,12 +176,22 @@ function addErr(id){if(savedErr.indexOf(id)===-1){savedErr.push(id);saveState();
 function delErr(id){var x=savedErr.indexOf(id);if(x!==-1){savedErr.splice(x,1);saveState();}}
 
 function getAllQ(){
-var raw=((typeof theoryDatabase!=='undefined'&&theoryDatabase.tests)?theoryDatabase.tests:[]).concat(typeof questionsPart2!=='undefined'?questionsPart2:[]);
+var parts=[
+  typeof cleanTestsPart1!=='undefined'?cleanTestsPart1:[],
+  typeof cleanTestsPart2!=='undefined'?cleanTestsPart2:[],
+  typeof cleanTestsPart3!=='undefined'?cleanTestsPart3:[],
+  typeof cleanTestsPart4!=='undefined'?cleanTestsPart4:[],
+  typeof questionsPart2!=='undefined'?questionsPart2:[],
+  (typeof theoryDatabase!=='undefined'&&theoryDatabase.tests)?theoryDatabase.tests:[]
+];
+var raw=[].concat.apply([],parts);
 var seen={},clean=[];
 for(var j=0;j<raw.length;j++){
-  var txt=(raw[j].question||'').trim();
+  if(!raw[j]||!raw[j].question)continue;
+  var txt=raw[j].question.trim();
   if(!seen[txt]){seen[txt]=true;clean.push(raw[j]);}
 }
+
 return clean.map(function(q,i){
 var t=q.question||'',sec="1";
 if(/^8\.1\./.test(t))sec="8.1";
