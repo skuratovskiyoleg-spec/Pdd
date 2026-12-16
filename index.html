@@ -340,14 +340,18 @@ var cnt=document.createElement('b');cnt.innerText='Питання '+(idx+1)+' з
 top.appendChild(bk);top.appendChild(cnt);box.appendChild(top);
 
 var pills=document.createElement('div');pills.className='q-pills';
+var activePill=null;
 items.forEach(function(it,i){
 var p=document.createElement('button');p.type='button';p.className='q-pill';p.innerText=i+1;
-if(i===idx)p.classList.add('active');
+if(i===idx){p.classList.add('active');activePill=p;}
 if(savedAns[it.id]!==undefined)p.classList.add(savedAns[it.id]===it.data.correct?'ok':'err');
 p.onclick=function(){tState.idx=i;renderTopicQ();};
 pills.appendChild(p);
 });
 box.appendChild(pills);
+if(activePill){
+  pills.scrollLeft=activePill.offsetLeft-(pills.clientWidth/2)+(activePill.offsetWidth/2);
+}
 
 var c=document.createElement('div');c.className='card';
 if(q.audio)c.appendChild(makeAudioBtn(q.audio));
