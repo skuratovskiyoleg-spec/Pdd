@@ -86,19 +86,46 @@ body{font-family:sans-serif;background:#f4f4f9;color:#222;margin:0;padding:16px}
 <script>
 var tg=window.Telegram?window.Telegram.WebApp:null;if(tg){tg.ready();tg.expand();}
 var ap=document.getElementById('global-audio'),cpb=null,mode='main';
-function stopA(){ap.pause();ap.currentTime=0;if(cpb){cpb.innerText='🔊 Прослухати';cpb.classList.remove('playing');cpb=null;}}
+function stopA(){
+  ap.pause();ap.currentTime=0;
+  if(cpb){
+    cpb.main.innerText='🔊 Прослухати';cpb.main.classList.remove('playing');
+    cpb.restart.style.display='none';cpb=null;
+  }
+}
 ap.addEventListener('ended',stopA);
+
 function makeAudioBtn(src){
-var b=document.createElement('button');b.type='button';b.className='speak-btn';b.innerText='🔊 Прослухати';
-b.onclick=function(){
-  if(cpb===this&&!ap.paused){stopA();return;}
-  stopA();var self=this;
-  var pSrc=(src.indexOf('/')===-1)?('audio/'+src):src;
-  ap.onerror=function(){if(ap.src.indexOf('audio/')!==-1&&src.indexOf('/')===-1){ap.onerror=null;ap.src=src;ap.play().then(function(){self.innerText='⏸ Пауза';self.classList.add('playing');cpb=self;});}};
-  ap.src=pSrc;
-  ap.play().then(function(){self.innerText='⏸ Пауза';self.classList.add('playing');cpb=self;});
-};
-return b;
+  var wrap=document.createElement('div');wrap.className='audio-wrap';
+  var b=document.createElement('button');b.type='button';b.className='speak-btn';b.innerText='🔊 Прослухати';
+  var r=document.createElement('button');r.type='button';r.className='speak-btn restart';r.innerText='↺ Спочатку';r.style.display='none';
+  var ctrl={main:b,restart:r};
+  function startFromZero(){
+    stopA();
+    var pSrc=(src.indexOf('/')===-1)?('audio/'+src):src;
+    ap.onerror=function(){
+      if(ap.src.indexOf('audio/')!==-1&&src.indexOf('/')===-1){
+        ap.onerror=null;ap.src=src;
+        ap.play().then(function(){b.innerText='⏸ Пауза';b.classList.add('playing');r.style.display='none';cpb=ctrl;});
+      }
+    };
+    ap.src=pSrc;
+    ap.play().then(function(){b.innerText='⏸ Пауза';b.classList.add('playing');r.style.display='none';cpb=ctrl;});
+  }
+  b.onclick=function(){
+    if(cpb===ctrl){
+      if(!ap.paused){
+        ap.pause();b.innerText='▶ Продовжити';b.classList.remove('playing');r.style.display='inline-block';
+      }else{
+        ap.play().then(function(){b.innerText='⏸ Пауза';b.classList.add('playing');r.style.display='none';});
+      }
+      return;
+    }
+    startFromZero();
+  };
+  r.onclick=function(){startFromZero();};
+  wrap.appendChild(r);wrap.appendChild(b);
+  return wrap;
 }
 function render(items){
   var l=document.getElementById('theory-cards-list');l.innerHTML='';
