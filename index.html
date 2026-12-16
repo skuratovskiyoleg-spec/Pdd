@@ -502,9 +502,20 @@ var AD_BANNERS = [
     var s = slides[n];
     box.innerHTML = '';
     var img = document.createElement('img');
-    img.src = s.img;
-    img.onerror = function(){ box.style.display = 'none'; };
+    var fallbacks = [s.img, s.img.replace('.jpg','.png'), s.img.replace('.jpg','.jpeg'), 'img/tests/main_banner.jpg', 'img/tests/main_banner.png'];
+    var fIdx = 0;
+    img.src = fallbacks[0];
+    img.onerror = function(){
+      fIdx++;
+      if(fIdx < fallbacks.length){
+        img.src = fallbacks[fIdx];
+      } else {
+        box.style.display = 'block';
+        box.innerHTML = '<div style="padding:12px;text-align:center;color:#856404;background:#fff3cd;font-size:13px">🖼️ Не знайдено фото: <b>' + s.img + '</b></div>';
+      }
+    };
     img.onload = function(){ box.style.display = 'block'; };
+
     if(s.url){
       img.onclick = function(){
         if(tg && tg.openLink) tg.openLink(s.url);
