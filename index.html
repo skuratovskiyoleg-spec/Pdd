@@ -285,9 +285,34 @@ return;
 }
 
 if(tState.view==='topics'){
-var bk=document.createElement('button');bk.type='button';bk.className='back-btn';bk.innerText='⬅ Назад до режимів';
-bk.onclick=function(){tState.view='menu';renderTest();};box.appendChild(bk);
+var topRow=document.createElement('div');
+topRow.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;';
 
+var bk=document.createElement('button');bk.type='button';bk.className='back-btn';bk.innerText='⬅ Назад до режимів';
+bk.style.margin='0';
+bk.onclick=function(){tState.view='menu';renderTest();};
+
+var resetAllBtn=document.createElement('button');resetAllBtn.type='button';resetAllBtn.className='back-btn';
+resetAllBtn.innerText='🗑️ Скинути все';
+resetAllBtn.style.cssText='margin:0;color:#d93025;border-color:#f5c2c7;background:#fff5f5;';
+resetAllBtn.onclick=function(){
+  var clearAll = function(){
+    savedAns = {};
+    // Если нужно обнулять ещё и список ошибок, раскомментируй строку ниже:
+    // savedErr = [];
+    saveState();
+    renderTest();
+  };
+  if(window.Telegram && Telegram.WebApp && Telegram.WebApp.showConfirm){
+    Telegram.WebApp.showConfirm('Обнулити проходження всіх розділів ПДР?', function(ok){ if(ok) clearAll(); });
+  } else if(confirm('Обнулити проходження всіх розділів ПДР?')){
+    clearAll();
+  }
+};
+
+topRow.appendChild(bk);
+topRow.appendChild(resetAllBtn);
+box.appendChild(topRow);
 if(!tState.cat)tState.cat='all';
 var cats=[
 {k:'all',l:'Усі (59)'},
