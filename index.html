@@ -216,9 +216,47 @@ var TOPICS = {
   "59": "59. Додаткові питання щодо категорій BE, C1E, CE, D1E, DE (безпека)"
 };
 
-  var savedAns=JSON.parse(localStorage.getItem('pdr_ans_v2')||'{}');
-var savedErr=JSON.parse(localStorage.getItem('pdr_err_v2')||'[]');
-function saveState(){localStorage.setItem('pdr_ans_v2',JSON.stringify(savedAns));localStorage.setItem('pdr_err_v2',JSON.stringify(savedErr));}
+var savedAns = JSON.parse(localStorage.getItem('pdr_ans_v2') || '{}');
+var savedErr = JSON.parse(localStorage.getItem('pdr_err_v2') || '[]');
+
+function saveState() {
+  var ansStr = JSON.stringify(savedAns);
+  var errStr = JSON.stringify(savedErr);
+  localStorage.setItem('pdr_ans_v2', ansStr);
+  localStorage.setItem('pdr_err_v2', errStr);
+  if (window.Telegram && Telegram.WebApp && Telegram.WebApp.CloudStorage) {
+    Telegram.WebApp.CloudStorage.setItem('pdr_ans_v2', ansStr);
+    Telegram.WebApp.CloudStorage.setItem('pdr_err_v2', errStr);
+  }
+}
+
+// Загрузка прогресса из облака Telegram при старте
+if (window.Telegram && Telegram.WebApp && Telegram.WebApp.CloudStorage) {
+  Telegram.WebApp.CloudStorage.getItems(['pdr_ans_v2', 'pdr_err_v2'], function(err, vals) {
+    if (!err && vals) {
+      var changed = false;
+      if (vals.pdr_ans_v2) {
+        try {
+          var cloudAns = JSON.parse(vals.pdr_ans_v2);
+          if (Object.keys(cloudAns).length > 0) {
+            savedAns = cloudAns;
+            localStorage.setItem('pdr_ans_v2', vals.pdr_ans_v2);
+            changed = true;
+          }
+        } catch(e) {}
+      }
+      if (vals.pdr_err_v2) {
+        try {
+          var cloudErr = JSON.parse(vals.pdr_err_v2);
+          savedErr = cloudErr;
+          localStorage.setItem('pdr_err_v2', vals.pdr_err_v2);
+          changed = true;
+        } catch(e) {}
+      }
+      if (changed && typeof renderTest === 'function') renderTest();
+    }
+  });
+}
 function addErr(id){if(savedErr.indexOf(id)===-1){savedErr.push(id);saveState();}}
 function delErr(id){var x=savedErr.indexOf(id);if(x!==-1){savedErr.splice(x,1);saveState();}}
 
