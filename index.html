@@ -107,15 +107,20 @@ function makeAudioBtn(src){
   var ctrl={main:b,restart:r};
   function startFromZero(){
     stopA();
-    var pSrc=(src.indexOf('/')===-1)?('audio/'+src):src;
-    ap.onerror=function(){
-      if(ap.src.indexOf('audio/')!==-1&&src.indexOf('/')===-1){
-        ap.onerror=null;ap.src=src;
-        ap.play().then(function(){b.innerText='⏸ Пауза';b.classList.add('playing');r.style.display='none';cpb=ctrl;});
-      }
-    };
-    ap.src=pSrc;
-    ap.play().then(function(){b.innerText='⏸ Пауза';b.classList.add('playing');r.style.display='none';cpb=ctrl;});
+    var paths=(src.indexOf('/')===-1)?['audio/'+src,'audio2/'+src,'audio3/'+src,src]:[src];
+    var pIdx=0;
+    function tryPlay(){
+      ap.onerror=function(){
+        pIdx++;
+        if(pIdx<paths.length)tryPlay();
+        else ap.onerror=null;
+      };
+      ap.src=paths[pIdx];
+      ap.play().then(function(){
+        ap.onerror=null;b.innerText='⏸ Пауза';b.classList.add('playing');r.style.display='none';cpb=ctrl;
+      }).catch(function(){});
+    }
+    tryPlay();
   }
   b.onclick=function(){
     if(cpb===ctrl){
@@ -126,6 +131,13 @@ function makeAudioBtn(src){
       }
       return;
     }
+    startFromZero();
+  };
+  r.onclick=function(){startFromZero();};
+  wrap.appendChild(r);wrap.appendChild(b);
+  return wrap;
+}
+
     startFromZero();
   };
   r.onclick=function(){startFromZero();};
