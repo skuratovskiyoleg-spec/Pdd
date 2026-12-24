@@ -107,8 +107,8 @@ function makeAudioBtn(src){
   var ctrl={main:b,restart:r};
   function startFromZero(){
     stopA();
-    var paths=(src.indexOf('/')===-1)?['audio/'+src,'audio2/'+src,'audio3/'+src,src]:[src];
-    var pIdx=0;
+     var paths=(src.indexOf('/')===-1)?['audio/'+src,'audio2/'+src,'audio3/'+src,'audio4/'+src,'audio5/'+src,src]:[src];
+  var pIdx=0;
     function tryPlay(){
       ap.onerror=function(){
         pIdx++;
