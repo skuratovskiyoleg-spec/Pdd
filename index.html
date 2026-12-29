@@ -572,7 +572,7 @@ var bk=document.createElement('button');bk.type='button';bk.className='back-btn'
 bk.onclick=function(){stopTimer();tState.view='menu';renderTest();};box.appendChild(bk);
 var m=Math.floor(tState.secLeft/60),s=tState.secLeft%60,tStr=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
 var bar=document.createElement('div');bar.className='exam-bar';
-bar.innerHTML='<span>Питання '+(idx+1)+'/20</span><span>Помилок: '+tState.examErrs+'/2</span><span id="ex-tm">⏱️ '+tStr+'</span>';
+bar.innerHTML='<span>Кат. '+(tState.examCat||'B')+' • Питання '+(idx+1)+'/20</span><span>Помилок: '+tState.examErrs+'/2</span><span id="ex-tm">⏱️ '+tStr+'</span>';
 box.appendChild(bar);
 var c=document.createElement('div');c.className='card';
 if(q.audio)c.appendChild(makeAudioBtn(q.audio));
