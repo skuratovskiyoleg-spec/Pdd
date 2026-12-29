@@ -332,15 +332,45 @@ box.innerHTML='';
 if(!all.length){box.innerHTML='<div class="card"><p>Тестів поки немає.</p></div>';return;}
 
 if(tState.view==='menu'){
-box.innerHTML=
-'<button type="button" class="mode-card" id="m-topics"><span style="font-size:30px">📚</span><div class="mode-info"><h3>Тренування за темами</h3><p>Розділи ПДР ('+all.length+' питань) з поверненням назад</p></div></button>'+
-'<button type="button" class="mode-card" id="m-exam"><span style="font-size:30px">⏱️</span><div class="mode-info"><h3>Екзамен — Категорія В (як у СЦ МВС)</h3><p>20 питань (10+4+4+2) • 20 хв • макс. 2 помилки</p></div></button>'+
-'<button type="button" class="mode-card" id="m-errors"><span style="font-size:30px">❌</span><div class="mode-info"><h3>Робота над помилками ('+savedErr.length+')</h3><p>Питання, у яких були помилки</p></div></button>';
-document.getElementById('m-topics').onclick=function(){tState.view='topics';renderTest();};
-document.getElementById('m-exam').onclick=startExam;
-document.getElementById('m-errors').onclick=startErrors;
-return;
+  box.innerHTML=
+  '<button type="button" class="mode-card" id="m-topics"><span style="font-size:30px">📚</span><div class="mode-info"><h3>Тренування за темами</h3><p>Розділи ПДР ('+all.length+' питань) з поверненням назад</p></div></button>'+
+  '<button type="button" class="mode-card" id="m-exam"><span style="font-size:30px">⏱️</span><div class="mode-info"><h3>Екзамен (як у СЦ МВС)</h3><p>Вибір категорії: A, B, C, D • 20 питань • 20 хв</p></div></button>'+
+  '<button type="button" class="mode-card" id="m-errors"><span style="font-size:30px">❌</span><div class="mode-info"><h3>Робота над помилками ('+savedErr.length+')</h3><p>Питання, у яких були помилки</p></div></button>';
+  document.getElementById('m-topics').onclick=function(){tState.view='topics';renderTest();};
+  document.getElementById('m-exam').onclick=function(){tState.view='exam_cats';renderTest();};
+  document.getElementById('m-errors').onclick=startErrors;
+  return;
 }
+
+if(tState.view==='exam_cats'){
+  var bk=document.createElement('button');bk.type='button';bk.className='back-btn';
+  bk.innerText='← Назад до меню';
+  bk.onclick=function(){tState.view='menu';renderTest();};
+  box.appendChild(bk);
+
+  var title=document.createElement('h3');
+  title.style.cssText='margin:10px 0 12px 4px;';
+  title.innerText='Оберіть категорію іспиту:';
+  box.appendChild(title);
+
+  var examCats=[
+    {k:'A', icon:'🏍️', title:'Категорія A / A1', desc:'Мотоцикли, мопеди • 20 питань (10+4+4+2)'},
+    {k:'B', icon:'🚗', title:'Категорія B / B1', desc:'Легкові автомобілі • 20 питань (10+4+4+2)'},
+    {k:'C', icon:'🚛', title:'Категорія C / C1', desc:'Вантажні автомобілі • 20 питань (10+4+4+2)'},
+    {k:'D', icon:'🚌', title:'Категорія D / D1', desc:'Автобуси • 20 питань (10+4+4+2)'}
+  ];
+
+  examCats.forEach(function(c){
+    var btn=document.createElement('button');
+    btn.type='button';
+    btn.className='mode-card';
+    btn.innerHTML='<span style="font-size:30px">'+c.icon+'</span><div class="mode-info"><h3>'+c.title+'</h3><p>'+c.desc+'</p></div>';
+    btn.onclick=function(){ startExam(c.k); };
+    box.appendChild(btn);
+  });
+  return;
+}
+
 
 if(tState.view==='topics'){
 var topRow=document.createElement('div');
