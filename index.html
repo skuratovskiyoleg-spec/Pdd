@@ -542,12 +542,14 @@ function startExam(cat){
     return a;
   }
   var all=getAllQ();
-  var ex={
+    var ex={
     A: {p:40, s:43, t:[41,42]},
     B: {p:44, s:47, t:[45,46]},
     C: {p:48, s:51, t:[49,50]},
-    D: {p:52, s:55, t:[53,54]}
+    D: {p:52, s:55, t:[53,54]},
+    E: {p:56, s:59, t:[57,58]}
   };
+
   var c=ex[cat]||ex.B;
 
   var pdd=shuf(all.filter(function(it){var n=parseInt(it.sec,10);return (n>=1&&n<=32)||n===38||n===39||n===c.p;}));
