@@ -353,14 +353,15 @@ if(tState.view==='exam_cats'){
   title.innerText='Оберіть категорію іспиту:';
   box.appendChild(title);
 
-  var examCats=[
+    var examCats=[
     {k:'A', icon:'🏍️', title:'Категорія A / A1', desc:'Мотоцикли, мопеди • 20 питань (10+4+4+2)'},
     {k:'B', icon:'🚗', title:'Категорія B / B1', desc:'Легкові автомобілі • 20 питань (10+4+4+2)'},
     {k:'C', icon:'🚛', title:'Категорія C / C1', desc:'Вантажні автомобілі • 20 питань (10+4+4+2)'},
-    {k:'D', icon:'🚌', title:'Категорія D / D1', desc:'Автобуси • 20 питань (10+4+4+2)'}
+    {k:'D', icon:'🚌', title:'Категорія D / D1', desc:'Автобуси • 20 питань (10+4+4+2)'},
+    {k:'E', icon:'🚚', title:'Категорія BE / CE / DE', desc:'Транспортні состави з причепом • 20 питань (10+4+4+2)'}
   ];
 
-  examCats.forEach(function(c){
+ examCats.forEach(function(c){
     var btn=document.createElement('button');
     btn.type='button';
     btn.className='mode-card';
