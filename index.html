@@ -598,12 +598,37 @@ else{nxt.innerText='Наступне питання ➡';nxt.onclick=function(){
 c.appendChild(exp);c.appendChild(nxt);box.appendChild(c);
 }
 function finishExam(timeOut){
-stopA();
-var box=document.getElementById('test-container'),ok=(!timeOut&&tState.examErrs<=2);
-var html='<div class="card"><h3>'+(ok?'Екзамен складено! 🎉':'Екзамен не складено ❌')+'</h3><p>'+(timeOut?'Вичерпано час.':'Помилок: <b>'+tState.examErrs+'</b> (допускається до 2).')+'</p><button type="button" class="next-btn" id="ex-mn">⬅ До меню тестів</button></div>';
-tState.examLog.forEach(function(lg){html+='<div class="card"><p><b>'+lg.q.question+'</b></p><p style="color:#721c24">Ваша відповідь: '+lg.q.options[lg.chosen]+'</p><p style="color:#155724">Правильна: '+lg.q.options[lg.q.correct]+'</p><p style="font-size:13px;color:#555">'+(lg.q.explanation||'')+'</p></div>';});
-box.innerHTML=html;
-document.getElementById('ex-mn').onclick=function(){tState.view='menu';renderTest();};
+  stopA();
+  var box=document.getElementById('test-container'),ok=(!timeOut&&tState.examErrs<=2);
+  var catNames={
+    A:'Категорія A / A1',
+    B:'Категорія B / B1',
+    C:'Категорія C / C1',
+    D:'Категорія D / D1',
+    E:'Категорія BE / CE / DE'
+  };
+  var catLabel=catNames[tState.examCat||'B']||'Категорія B / B1';
+
+  var html='<div class="card">'+
+    '<p style="font-size:13px;opacity:0.75;margin:0 0 4px 0;">'+catLabel+'</p>'+
+    '<h3 style="margin-top:0;">'+(ok?'Екзамен складено! 🎉':'Екзамен не складено ❌')+'</h3>'+
+    '<p>'+(timeOut?'Вичерпано час.':'Помилок: <b>'+tState.examErrs+'</b> (допускається до 2).')+'</p>'+
+    '<button type="button" class="next-btn" id="ex-retry" style="margin-bottom:8px;">🔄 Пройти ще раз ('+catLabel+')</button>'+
+    '<button type="button" class="back-btn" id="ex-mn" style="width:100%;text-align:center;">⬅ До меню тестів</button>'+
+  '</div>';
+
+  tState.examLog.forEach(function(lg){
+    html+='<div class="card">'+
+      '<p><b>'+lg.q.question+'</b></p>'+
+      '<p style="background:#f8d7da;color:#721c24;padding:8px 10px;border-radius:8px;margin:6px 0;">Ваша відповідь: '+lg.q.options[lg.chosen]+'</p>'+
+      '<p style="background:#d4edda;color:#155724;padding:8px 10px;border-radius:8px;margin:6px 0;">Правильна: '+lg.q.options[lg.q.correct]+'</p>'+
+      '<p style="font-size:13px;opacity:0.85;margin-top:8px;">'+(lg.q.explanation||'')+'</p>'+
+    '</div>';
+  });
+
+  box.innerHTML=html;
+  document.getElementById('ex-retry').onclick=function(){startExam(tState.examCat||'B');};
+  document.getElementById('ex-mn').onclick=function(){tState.view='menu';renderTest();};
 }
 
 document.getElementById('btn-tab-theory').onclick=function(){stopA();stopTimer();this.classList.add('active');document.getElementById('btn-tab-tests').classList.remove('active');document.getElementById('theory').classList.add('active');document.getElementById('tests').classList.remove('active');};
