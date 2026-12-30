@@ -324,7 +324,7 @@ Object.assign(theoryDatabase, {
 {
   title: "Знак 1.25 Розвідний міст",
   text: "Наближення до розвідного мосту.",
-  image: "z.25.png",
+  image: "z1.25.png",
   audio: ""
 },
 {
