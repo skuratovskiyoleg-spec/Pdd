@@ -382,7 +382,7 @@ if(tState.view==='exam_cats'){
 
 if(tState.view==='topics'){
 var topRow=document.createElement('div');
-topRow.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;';
+topRow.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;position:sticky;top:10px;z-index:100;';
 
 var bk=document.createElement('button');bk.type='button';bk.className='back-btn';bk.innerText='⬅ Назад до режимів';
 bk.style.margin='0';
