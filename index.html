@@ -448,7 +448,7 @@ items.forEach(function(it){if(savedAns[it.id]!==undefined)done++;});
 var pct=Math.round((done/items.length)*100);
 var row=document.createElement('div');row.className='topic-row';
 row.innerHTML='<div class="topic-main"><div class="topic-title">'+(TOPICS[sec]||('Розділ '+sec))+'</div><div class="prog-bar"><div class="prog-fill" style="width:'+pct+'%"></div></div><div class="topic-stat">Пройдено: '+done+' з '+items.length+' ('+pct+'%)</div></div><button type="button" class="reset-btn" title="Скинути">🔄</button>';
-row.querySelector('.topic-main').onclick=function(){
+row.querySelector('.topic-main').onclick=function(){tState.topicsScroll=window.scrollY;window.scrollTo(0,0);
 tState.view='topic_q';tState.list=items;
 var first=0;for(var k=0;k<items.length;k++){if(savedAns[items[k].id]===undefined){first=k;break;}}
 tState.idx=first;renderTopicQ();
