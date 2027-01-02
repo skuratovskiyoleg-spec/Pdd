@@ -458,6 +458,7 @@ e.stopPropagation();items.forEach(function(it){delete savedAns[it.id];});saveSta
 };
 box.appendChild(row);
 });
+if(tState.topicsScroll!==undefined){setTimeout(function(){window.scrollTo(0,tState.topicsScroll);},0);}
 }
 }
 
